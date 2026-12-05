@@ -1,0 +1,9 @@
+digraph ListaEnlazada {
+    rankdir=LR;
+    node [shape=record, style=filled, fillcolor="#eaff06"];
+    nodo0 [label="{Bleach | 350 capitulos | Shonen }" ,fillcolor="#27E0F5"];
+    nodo1 [label="{Kaguya_sama_love_is_war | 45 capitulos | Romance }" ,fillcolor="#E4F527"];
+    nodo2 [label="{SNK | 90 capitulos | Seinen }" ,fillcolor="#8C8A79"];
+    nodo0 -> nodo1;
+    nodo1 -> nodo2;
+}
