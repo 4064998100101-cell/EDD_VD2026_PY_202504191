@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-
+:: Para compilar necesitamos este codigo .\compile.bat arbolbst.cpp
 if "%~1"=="" (
     echo Uso: compile.bat arbolbst.cpp [argumentos...]
     exit /b 1
