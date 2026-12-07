@@ -367,7 +367,3 @@ private:
     }       
 
 };
-int main(){
- 
-    cout<<"Son perros y estan jugando al pokar jijijijijaja";
-};
