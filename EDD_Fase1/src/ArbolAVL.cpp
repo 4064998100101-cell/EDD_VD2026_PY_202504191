@@ -192,7 +192,37 @@ class ArbolAVLBitacora{
     void insertar(const ObraEvaluada& dato){
         raiz=insertarRec(raiz, dato);
     }
-    
+
+    void mostrarPreorden() const {preordenRec(raiz);}
+    void mostrarInorden() const {inordenRec(raiz);}
+    void mostrarPostorden() const {postordenRec(raiz);}
+
+    void generarGrafico(const string& nombreBase="avl_bitacora") const{
+        if(estaVacio()){
+            cout<< "El arbol de la bitacora esta mas vacio que mi alacena"<< endl;
+            return;
+        }
+        string rutaDot= nombreBase+".dot";
+        string rutaPng=nombreBase+".png";
+
+        ofstream archivo(rutaDot);
+        
+        archivo << "digraph AVL_Bitacora {\n";
+        archivo << "    rankdir=TB;\n";
+        archivo << "    node [shape=record, style=filled, fontname=\"Arial\"];\n";
+        generarDotRec(raiz, archivo);
+        archivo << "}\n";
+        archivo.close();
+
+        string cmd = "dot -Tpng \"" + rutaDot + "\" -o \"" + rutaPng + "\"";
+        if(system(cmd.c_str())==0){
+            cout<< "Reporte generado: "<<rutaPng<< endl;
+
+        }else{
+            cout << "Error al ejecutar Nuesto Graphviz"<< endl;
+        }
+    }
+
 
 };
 
