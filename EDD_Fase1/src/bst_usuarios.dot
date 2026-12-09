@@ -1,0 +1,7 @@
+digraph BST_Usuarios {
+    rankdir=TB;
+    node [shape=record, style="rounded,filled", fontname="Arial"];
+    nodo100 [fillcolor="#90a4ae", label="{ID: 100 | admin_sys | Rol: Administrador | Obras: N/A (Admin)}"];
+    nodo100 -> nodo45 [label="izq"];
+    nodo45 [fillcolor="#ffd54f", label="{ID: 45 | carlos.p | Rol: Artista | Obras: 1 (Amarillo)}"];
+}

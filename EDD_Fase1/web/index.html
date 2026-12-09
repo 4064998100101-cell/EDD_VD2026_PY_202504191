@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixelCanvas Pro — Interfaz</title>
+  <title>PixelCanvas Pro — Plataforma de Pixel Art</title>
   <style>
     :root {
       --bg: #f4f1ea;
       --panel: #ffffff;
       --ink: #1e242b;
-      --muted: #5f6b76;
-      --accent: #1f4e78;
-      --accent-soft: #e6eff7;
+      --muted: #5c6773;
+      --accent: #1b4975;
+      --accent-soft: #e7eff7;
       --ok: #2e7d32;
-      --warn: #f9a825;
+      --warn: #e6a800;
       --bad: #c62828;
       --border: #d5dce2;
     }
@@ -31,24 +31,30 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
+    .brand { font-size: 18px; font-weight: 700; }
+    .brand span { font-size: 12px; font-weight: 400; color: #cbd5e1; margin-left: 8px; }
     .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .nav-tabs button {
-      background: #2f3842;
+      background: #2e3740;
       color: #fff;
-      border: 1px solid #46525f;
-      padding: 8px 14px;
+      border: 1px solid #485461;
+      padding: 8px 13px;
       border-radius: 6px;
       cursor: pointer;
+      font-size: 13px;
     }
     .nav-tabs button.active {
       background: var(--accent);
       border-color: var(--accent);
+      font-weight: 600;
     }
-    main { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    main { max-width: 1180px; margin: 22px auto; padding: 0 16px; }
     .view { display: none; }
     .view.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -56,43 +62,44 @@
       padding: 20px;
       margin-bottom: 18px;
     }
+    h2 { margin-top: 0; font-size: 19px; }
+    h3 { margin: 14px 0 6px; font-size: 15px; }
     label { display: block; font-size: 13px; margin-top: 10px; color: var(--muted); }
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 9px 10px;
       margin-top: 4px;
       border: 1px solid var(--border);
       border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
     }
+    textarea { font-family: Consolas, monospace; min-height: 120px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .btn {
-      margin-top: 14px;
       padding: 9px 14px;
       border: none;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 13px;
       background: var(--accent);
       color: #fff;
     }
     .btn-ok { background: var(--ok); }
     .btn-bad { background: var(--bad); }
     .btn-warn { background: var(--warn); color: #1e242b; }
-    .canvas-grid {
-      display: grid;
-      grid-template-columns: repeat(16, 22px);
-      gap: 1px;
-      background: #cfd6dd;
-      padding: 1px;
-      width: fit-content;
-      margin-top: 12px;
-    }
-    .pixel {
-      width: 22px;
-      height: 22px;
-      background: #ffffff;
+    .btn-sec { background: #4b5563; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      text-decoration: underline;
       cursor: pointer;
+      padding: 6px 0;
+      font-size: 13px;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
     th { background: var(--accent-soft); }
     .badge {
@@ -100,25 +107,45 @@
       border-radius: 12px;
       font-size: 12px;
       font-weight: 600;
+      display: inline-block;
     }
     .amarillo { background: #fff3cd; color: #7a5a00; }
     .azul { background: #d0e7ff; color: #0c4a8a; }
     .verde { background: #d4edda; color: #1b5e20; }
     .rojo { background: #f8d7da; color: #842029; }
+    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
+    .report-img {
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 12px;
+      background: #fff;
+    }
+    .recorrido-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>PixelCanvas Pro</strong> — Plataforma de Pixel Art</div>
+    <div class="brand">PixelCanvas Pro <span>USAC • Estructuras de Datos</span></div>
     <div class="nav-tabs">
-      <button class="active" onclick="mostrarVista('auth', this)">Login / Registro</button>
-      <button onclick="mostrarVista('artista', this)">Galería y Lienzo</button>
-      <button onclick="mostrarVista('admin', this)">Panel Admin</button>
+      <button class="active" onclick="mostrarVista('auth', this)">Inicio / Registro</button>
+      <button onclick="mostrarVista('artista', this)">Galería de Artista</button>
+      <button onclick="mostrarVista('admin', this)">Supervisión Admin</button>
+      <button onclick="mostrarVista('reportes', this)">Reportes y Recorridos</button>
     </div>
   </header>
 
   <main>
-    <!-- 1. LOGIN Y REGISTRO -->
+    <!-- 1. INICIO DE SESIÓN Y REGISTRO -->
     <section id="auth" class="view active">
       <div class="grid-2">
         <div class="card">
@@ -127,87 +154,174 @@
           <input id="loginCorreo" type="email" placeholder="correo@ejemplo.com" />
           <label>Contraseña</label>
           <input id="loginPass" type="password" placeholder="••••••••" />
-          <button class="btn" onclick="simularLogin()">Iniciar Sesión</button>
-          <p id="loginMsg"></p>
+          <div class="row-actions">
+            <button class="btn" onclick="iniciarSesion()">Iniciar Sesión</button>
+          </div>
+          <button class="link-btn" type="button" onclick="rellenarAdmin()">Ingresar como Administrador Global</button>
+          <p id="loginMsg" class="msg"></p>
         </div>
+
         <div class="card">
-          <h2>Registro de Nuevo Artista</h2>
-          <label>ID</label>
+          <h2>¿Nuevo Artista? Regístrese</h2>
+          <label>ID de Artista</label>
           <input id="regId" type="number" placeholder="Ej. 50" />
           <label>Nombre Completo</label>
-          <input id="regNombre" type="text" placeholder="Nombre del artista" />
+          <input id="regNombre" type="text" placeholder="Ej. carlos_p" />
           <label>Correo Electrónico</label>
           <input id="regCorreo" type="email" placeholder="artista@pixel.org" />
           <label>Contraseña</label>
           <input id="regPass" type="password" placeholder="Contraseña" />
-          <button class="btn btn-ok" onclick="registrarArtista()">Crear Cuenta</button>
-          <p id="regMsg"></p>
+          <div class="row-actions">
+            <button class="btn btn-ok" onclick="registrarArtista()">Crear Cuenta</button>
+          </div>
+          <p id="regMsg" class="msg"></p>
         </div>
       </div>
     </section>
 
-    <!-- 2. GALERÍA Y MATRIZ DISPERSA -->
+    <!-- 2. GALERÍA DEL ARTISTA (CARGA JSON DE PÍXELES -> MATRIZ DISPERSA) -->
     <section id="artista" class="view">
       <div class="card">
-        <h2>Galería del Artista y Lienzo Disperso (16x16)</h2>
-        <label>Color activo</label>
-        <input id="colorPincel" type="color" value="#2e7d32" style="width: 120px; height: 40px; padding: 2px;" />
-        <button class="btn" onclick="exportarPixelesJson()">Exportar Píxeles (JSON)</button>
-        <button class="btn btn-warn" onclick="limpiarLienzo()">Limpiar Lienzo</button>
-        <div id="lienzo" class="canvas-grid"></div>
-        <pre id="jsonSalida" style="background:#f6f8fa; padding:12px; border-radius:6px; margin-top:14px; overflow:auto;"></pre>
+        <h2>Galería de Artista — Cargar Obra desde JSON</h2>
+        <div class="grid-2">
+          <div>
+            <label>ID del Artista</label>
+            <input id="obraIdArtista" type="number" placeholder="Ej. 50" />
+            <label>Nombre del Artista</label>
+            <input id="obraNombreArtista" type="text" placeholder="Ej. carlos_p" />
+          </div>
+          <div>
+            <label>ID de la Obra</label>
+            <input id="obraId" type="text" placeholder="Ej. ART-010" />
+            <label>Título de la Obra</label>
+            <input id="obraTitulo" type="text" placeholder="Ej. Guernica" />
+          </div>
+        </div>
+
+        <label>Subir archivo JSON de la obra (.json)</label>
+        <input id="archivoObraJson" type="file" accept=".json,application/json" onchange="leerArchivoEnTextarea(event, 'jsonObraTexto')" />
+
+        <label>JSON de capas y píxeles (coordenadas fila, columna y color)</label>
+        <textarea id="jsonObraTexto">[
+  {
+    "id_capa": 1,
+    "pixeles": [
+      { "fila": 0, "columna": 2, "color": "#FF0000" },
+      { "fila": 0, "columna": 3, "color": "#FF0000" },
+      { "fila": 1, "columna": 2, "color": "#00AA00" }
+    ]
+  }
+]</textarea>
+
+        <div class="row-actions">
+          <button class="btn btn-ok" onclick="subirObraYGenerarMatriz()">Subir Obra y Generar Matriz</button>
+          <button class="btn btn-sec" onclick="limpiarObra()">Limpiar</button>
+        </div>
+        <p id="obraMsg" class="msg"></p>
+        <img id="imgMatrizArtista" class="report-img" src="" alt="Matriz Dispersa de la obra" style="display:none;" />
       </div>
     </section>
 
-    <!-- 3. PANEL ADMINISTRADOR -->
+    <!-- 3. PANEL DE SUPERVISIÓN DEL ADMINISTRADOR -->
     <section id="admin" class="view">
       <div class="card">
-        <h2>Obras Pendientes de Revisión (Bitácora AVL)</h2>
-        <table>
-          <thead>
-            <tr><th>ID Obra</th><th>Título</th><th>Estado</th><th>Acciones</th></tr>
-          </thead>
-          <tbody id="tablaObras">
-            <tr>
-              <td>ART-010</td>
-              <td>Guernica</td>
-              <td><span id="est-10" class="badge amarillo">En Revisión</span></td>
-              <td>
-                <button class="btn btn-ok" onclick="evaluarObra('10', 'Aceptado', 'verde')">Aceptar</button>
-                <button class="btn btn-bad" onclick="evaluarObra('10', 'Rechazado', 'rojo')">Rechazar</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <h2>Gestión de Obras de Arte (Bitácora AVL)</h2>
+        <div class="grid-2">
+          <div>
+            <label>ID de Obra a Evaluar</label>
+            <input id="evalIdObra" type="text" placeholder="Ej. ART-010" />
+          </div>
+          <div class="row-actions" style="align-items: flex-end;">
+            <button class="btn btn-ok" onclick="evaluarObra('Aceptado')">Aceptar</button>
+            <button class="btn btn-bad" onclick="evaluarObra('Rechazado')">Rechazar</button>
+          </div>
+        </div>
+        <p id="evalMsg" class="msg"></p>
       </div>
 
       <div class="card">
-        <h2>Usuarios (BST) y Recorridos</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn" onclick="alert('Solicitar recorrido Preorden al backend C++')">Preorden</button>
-          <button class="btn" onclick="alert('Solicitar recorrido Inorden al backend C++')">Inorden</button>
-          <button class="btn" onclick="alert('Solicitar recorrido Postorden al backend C++')">Postorden</button>
+        <h2>Gestión de Usuarios (BST y Semáforo)</h2>
+        <div class="grid-2">
+          <div>
+            <label>ID</label>
+            <input id="adminUserId" type="number" placeholder="ID numérico" />
+            <label>Nombre</label>
+            <input id="adminUserNombre" type="text" placeholder="Nombre del usuario" />
+          </div>
+          <div>
+            <label>Correo</label>
+            <input id="adminUserCorreo" type="email" placeholder="correo@ejemplo.com" />
+            <label>Contraseña / Rol</label>
+            <div style="display:flex; gap:8px;">
+              <input id="adminUserPass" type="text" placeholder="Contraseña" />
+              <select id="adminUserRol" style="max-width:160px;">
+                <option value="Artista">Artista</option>
+                <option value="Administrador">Administrador</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Obras / Semáforo</th></tr>
-          </thead>
-          <tbody id="tablaUsuarios">
-            <tr>
-              <td>050</td>
-              <td>Carlos Pérez</td>
-              <td>carlos_p@pixel.org</td>
-              <td><span class="badge amarillo">2 — Amarillo</span></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="row-actions">
+          <button class="btn btn-ok" onclick="adminGuardarUsuario()">Registrar</button>
+          <button class="btn btn-bad" onclick="adminEliminarUsuario()">Eliminar</button>
+        </div>
+        <p id="adminUserMsg" class="msg"></p>
+
+        <h3>Carga Masiva de Usuarios (JSON)</h3>
+        <input id="archivoCargaMasiva" type="file" accept=".json,application/json" onchange="leerArchivoEnTextarea(event, 'jsonCargaMasiva')" />
+        <textarea id="jsonCargaMasiva">[
+  {
+    "id": 180,
+    "nombre": "Jens Pablo",
+    "correo": "jens@example.com",
+    "contrasena": "12345",
+    "rol": "Artista"
+  }
+]</textarea>
+        <div class="row-actions">
+          <button class="btn" onclick="cargaMasivaUsuarios()">Carga Masiva</button>
+        </div>
+        <p id="cargaMasivaMsg" class="msg"></p>
+      </div>
+    </section>
+
+    <!-- 4. REPORTES GRAPHVIZ Y RECORRIDOS -->
+    <section id="reportes" class="view">
+      <div class="card">
+        <h2>Reportes Gráficos con Graphviz</h2>
+        <div class="row-actions">
+          <button class="btn" onclick="verReporte('/bst_usuarios.png', 'Árbol BST de Usuarios')">Árbol de Artistas (BST)</button>
+          <button class="btn" onclick="verReporte('/lista_de_listas.png', 'Lista de Listas de Carteras')">Inventario de Arte (Lista de Listas)</button>
+          <button class="btn" onclick="verReporte('/avl_bitacora.png', 'Árbol AVL de Bitácora')">Bitácora de Arte (AVL)</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:12px;">
+          <div style="flex:1; min-width:200px; max-width:280px;">
+            <label>ID Obra para Matriz Dispersa</label>
+            <input id="idObraMatriz" type="text" placeholder="Ej. ART-010" />
+          </div>
+          <button class="btn btn-sec" onclick="verMatrizObra()">Generar / Ver Matriz</button>
+        </div>
+        <p id="reporteMsg" class="msg"></p>
+        <img id="visorReporte" class="report-img" src="" alt="Reporte Graphviz" style="display:none;" />
+      </div>
+
+      <div class="card">
+        <h2>Recorridos de Estructuras (Pre Orden / In Orden / Post Orden)</h2>
+        <div class="row-actions">
+          <select id="estructuraRecorrido" style="max-width:160px;">
+            <option value="bst">BST</option>
+            <option value="avl">AVL</option>
+          </select>
+          <button class="btn" onclick="solicitarRecorrido('preorden')">Pre Orden</button>
+          <button class="btn" onclick="solicitarRecorrido('inorden')">In Orden</button>
+          <button class="btn" onclick="solicitarRecorrido('postorden')">Post Orden</button>
+        </div>
+        <div id="salidaRecorrido" class="recorrido-box">Selecciona una estructura y un tipo de recorrido para consultar el resultado.</div>
       </div>
     </section>
   </main>
 
   <script>
-    const pixelesActivos = new Map();
-
     function mostrarVista(id, btn) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
@@ -215,82 +329,274 @@
       if (btn) btn.classList.add('active');
     }
 
-    function crearLienzo() {
-      const cont = document.getElementById('lienzo');
-      cont.innerHTML = '';
-      for (let f = 0; f < 16; f++) {
-        for (let c = 0; c < 16; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'pixel';
-          cell.dataset.fila = f;
-          cell.dataset.col = c;
-          cell.onclick = () => {
-            const color = document.getElementById('colorPincel').value;
-            const key = `${f},${c}`;
-            if (cell.style.backgroundColor && pixelesActivos.get(key)?.color === color) {
-              cell.style.backgroundColor = '#ffffff';
-              pixelesActivos.delete(key);
-            } else {
-              cell.style.backgroundColor = color;
-              pixelesActivos.set(key, { fila: f, columna: c, color });
+    function rellenarAdmin() {
+      document.getElementById('loginCorreo').value = 'pixeladmin@pixelart.org';
+      document.getElementById('loginPass').value = 'VD2026';
+    }
+
+    function leerArchivoEnTextarea(event, textareaId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(textareaId).value = reader.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function extraerPixeles(rawJson) {
+      const data = JSON.parse(rawJson);
+      const bloques = Array.isArray(data) ? data : [data];
+      const pixeles = [];
+      for (const b of bloques) {
+        if (Array.isArray(b.pixeles)) {
+          for (const p of b.pixeles) {
+            if (p && p.fila !== undefined && p.columna !== undefined && p.color) {
+              pixeles.push({
+                fila: Number(p.fila),
+                columna: Number(p.columna),
+                color: String(p.color)
+              });
             }
-          };
-          cont.appendChild(cell);
+          }
         }
       }
+      return pixeles;
     }
 
-    function limpiarLienzo() {
-      pixelesActivos.clear();
-      crearLienzo();
-      document.getElementById('jsonSalida').textContent = '';
-    }
-
-    function exportarPixelesJson() {
-      const payload = [{
-        id_capa: 1,
-        pixeles: Array.from(pixelesActivos.values())
-      }];
-      document.getElementById('jsonSalida').textContent = JSON.stringify(payload, null, 2);
-    }
-
-    function simularLogin() {
+    async function iniciarSesion() {
       const correo = document.getElementById('loginCorreo').value.trim();
-      const pass = document.getElementById('loginPass').value;
+      const contrasena = document.getElementById('loginPass').value;
       const msg = document.getElementById('loginMsg');
-      if (correo === 'pixeladmin@pixelart.org' && pass === 'VD2026') {
-        msg.textContent = 'Sesión iniciada como Administrador Global.';
-        mostrarVista('admin');
-      } else if (correo) {
-        msg.textContent = `Sesión iniciada como Artista (${correo}).`;
-        mostrarVista('artista');
-      } else {
-        msg.textContent = 'Ingresa un correo válido.';
+      if (!correo || !contrasena) {
+        msg.textContent = 'Ingresa correo y contraseña.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ correo, contrasena })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          msg.textContent = data.error || 'Credenciales inválidas.';
+          return;
+        }
+        msg.textContent = `Sesión iniciada como ${data.rol}.`;
+        if (data.rol === 'Administrador') {
+          mostrarVista('admin', document.querySelectorAll('.nav-tabs button')[2]);
+        } else {
+          mostrarVista('artista', document.querySelectorAll('.nav-tabs button')[1]);
+        }
+      } catch (e) {
+        msg.textContent = 'No se pudo conectar con el servidor C++.';
       }
     }
 
-    function registrarArtista() {
-      const id = document.getElementById('regId').value;
+    async function registrarArtista() {
+      const id = Number(document.getElementById('regId').value);
       const nombre = document.getElementById('regNombre').value.trim();
       const correo = document.getElementById('regCorreo').value.trim();
+      const contrasena = document.getElementById('regPass').value;
       const msg = document.getElementById('regMsg');
+
+      if (!id || !nombre || !correo || !contrasena) {
+        msg.textContent = 'Completa todos los campos de registro.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/usuarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify([{ id, nombre, correo, contrasena, rol: 'Artista' }])
+        });
+        const data = await res.json();
+        msg.textContent = data.agregados > 0
+          ? 'Cuenta de artista creada en el BST.'
+          : 'No se pudo crear la cuenta (verifica si el ID ya existe).';
+      } catch (e) {
+        msg.textContent = 'Error al comunicarse con C++.';
+      }
+    }
+
+    async function subirObraYGenerarMatriz() {
+      const idArtista = Number(document.getElementById('obraIdArtista').value);
+      const nombreArtista = document.getElementById('obraNombreArtista').value.trim();
+      const idObra = document.getElementById('obraId').value.trim();
+      const titulo = document.getElementById('obraTitulo').value.trim();
+      const rawJson = document.getElementById('jsonObraTexto').value.trim();
+      const msg = document.getElementById('obraMsg');
+
+      if (!idArtista || !nombreArtista || !idObra || !titulo) {
+        msg.textContent = 'Completa ID de artista, nombre, ID de obra y título.';
+        return;
+      }
+      let pixeles = [];
+      try {
+        pixeles = extraerPixeles(rawJson);
+      } catch (e) {
+        msg.textContent = 'JSON inválido en la definición de píxeles.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/obras', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idArtista, nombreArtista, idObra, titulo, pixeles })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          msg.textContent = data.error || 'Error al registrar la obra.';
+          return;
+        }
+        msg.textContent = `Obra ${idObra} cargada con ${pixeles.length} píxeles.`;
+        const img = document.getElementById('imgMatrizArtista');
+        img.style.display = 'block';
+        img.src = `${data.matriz}?t=${Date.now()}`;
+      } catch (e) {
+        msg.textContent = 'Error de conexión con C++.';
+      }
+    }
+
+    function limpiarObra() {
+      document.getElementById('obraId').value = '';
+      document.getElementById('obraTitulo').value = '';
+      document.getElementById('archivoObraJson').value = '';
+      document.getElementById('obraMsg').textContent = '';
+      const img = document.getElementById('imgMatrizArtista');
+      img.style.display = 'none';
+      img.src = '';
+    }
+
+    async function evaluarObra(estado) {
+      const idObra = document.getElementById('evalIdObra').value.trim();
+      const msg = document.getElementById('evalMsg');
+      if (!idObra) {
+        msg.textContent = 'Ingresa el ID de la obra.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/obras/evaluar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idObra, estado })
+        });
+        const data = await res.json();
+        msg.textContent = data.ok
+          ? `Obra ${idObra} evaluada como "${estado}" e insertada en la bitácora AVL.`
+          : (data.error || 'No se encontró la obra.');
+      } catch (e) {
+        msg.textContent = 'Error de conexión con C++.';
+      }
+    }
+
+    async function adminGuardarUsuario() {
+      const id = Number(document.getElementById('adminUserId').value);
+      const nombre = document.getElementById('adminUserNombre').value.trim();
+      const correo = document.getElementById('adminUserCorreo').value.trim();
+      const contrasena = document.getElementById('adminUserPass').value;
+      const rol = document.getElementById('adminUserRol').value;
+      const msg = document.getElementById('adminUserMsg');
+
       if (!id || !nombre || !correo) {
         msg.textContent = 'Completa ID, nombre y correo.';
         return;
       }
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${id}</td><td>${nombre}</td><td>${correo}</td><td><span class="badge amarillo">0 — Amarillo</span></td>`;
-      document.getElementById('tablaUsuarios').appendChild(tr);
-      msg.textContent = 'Artista agregado a la vista (conéctalo a ArbolUSuariosBST en C++).';
+      try {
+        const res = await fetch('/api/usuarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify([{ id, nombre, correo, contrasena, rol }])
+        });
+        const data = await res.json();
+        msg.textContent = `Usuarios insertados en BST: ${data.agregados}`;
+      } catch (e) {
+        msg.textContent = 'Error de conexión con C++.';
+      }
     }
 
-    function evaluarObra(id, estado, claseBadge) {
-      const span = document.getElementById(`est-${id}`);
-      span.textContent = estado;
-      span.className = `badge ${claseBadge}`;
+    async function adminEliminarUsuario() {
+      const id = Number(document.getElementById('adminUserId').value);
+      const msg = document.getElementById('adminUserMsg');
+      if (!id) {
+        msg.textContent = 'Ingresa el ID del usuario a eliminar.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/usuarios/eliminar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        const data = await res.json();
+        msg.textContent = data.ok
+          ? `Usuario ${id} eliminado del BST.`
+          : 'No se pudo eliminar el usuario.';
+      } catch (e) {
+        msg.textContent = 'Error de conexión con C++.';
+      }
     }
 
-    crearLienzo();
+    async function cargaMasivaUsuarios() {
+      const raw = document.getElementById('jsonCargaMasiva').value.trim();
+      const msg = document.getElementById('cargaMasivaMsg');
+      try {
+        JSON.parse(raw);
+        const res = await fetch('/api/usuarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: raw
+        });
+        const data = await res.json();
+        msg.textContent = `Carga masiva completada. Usuarios agregados: ${data.agregados}`;
+      } catch (e) {
+        msg.textContent = 'JSON inválido o error al conectar con C++.';
+      }
+    }
+
+    async function verReporte(rutaPng, titulo) {
+      const msg = document.getElementById('reporteMsg');
+      const img = document.getElementById('visorReporte');
+      try {
+        await fetch('/api/reportes');
+        img.style.display = 'block';
+        img.src = `${rutaPng}?t=${Date.now()}`;
+        msg.textContent = `Reporte: ${titulo}`;
+      } catch (e) {
+        msg.textContent = 'Error al generar el reporte con Graphviz.';
+      }
+    }
+
+    function verMatrizObra() {
+      const idObra = document.getElementById('idObraMatriz').value.trim();
+      const msg = document.getElementById('reporteMsg');
+      const img = document.getElementById('visorReporte');
+      if (!idObra) {
+        msg.textContent = 'Ingresa el ID de la obra.';
+        return;
+      }
+      img.style.display = 'block';
+      img.src = `/matriz_${idObra}.png?t=${Date.now()}`;
+      msg.textContent = `Matriz Dispersa de la obra ${idObra}`;
+    }
+
+    async function solicitarRecorrido(tipo) {
+      const est = document.getElementById('estructuraRecorrido').value;
+      const box = document.getElementById('salidaRecorrido');
+      try {
+        const res = await fetch(`/api/recorridos?estructura=${encodeURIComponent(est)}&tipo=${encodeURIComponent(tipo)}`);
+        if (!res.ok) {
+          box.textContent = `Endpoint /api/recorridos pendiente en main.cpp (${est.toUpperCase()} - ${tipo}).`;
+          return;
+        }
+        const data = await res.json();
+        box.textContent = data.resultado || JSON.stringify(data, null, 2);
+      } catch (e) {
+        box.textContent = 'Error al consultar el recorrido al servidor C++.';
+      }
+    }
   </script>
 </body>
 </html>

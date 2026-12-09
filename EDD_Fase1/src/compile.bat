@@ -1,6 +1,7 @@
+
 @echo off
 setlocal enabledelayedexpansion
-:: Para compilar necesitamos este codigo .\compile.bat arbolbst.cpp
+:: Para compilar necesitamos este codigo .\compile.bat main.cpp
 if "%~1"=="" (
     echo Uso: compile.bat main.cpp [argumentos...]
     exit /b 1
@@ -18,7 +19,7 @@ set "EXE=%~dpn1.exe"
 shift
 
 echo Compilando "%SRC%"...
-g++ -std=c++17 -Wall -Wextra "%SRC%" -o "%EXE%"
+g++ -std=c++17 -Wall -Wextra "%SRC%" -o "%EXE%" -lws2_32
 
 if errorlevel 1 (
     echo.
@@ -28,7 +29,7 @@ if errorlevel 1 (
 
 echo Ejecutando "%EXE%"...
 echo ----------------------------------------
-"%EXE%" %1 %2 %3 %4 %5 %6 %7 %8 %9
+"%EXE%" %*
 set "EXIT_CODE=%errorlevel%"
 echo ----------------------------------------
 echo Programa finalizado con codigo: %EXIT_CODE%

@@ -1,0 +1,9 @@
+digraph ListaDeListas {
+    node [shape=box, style="rounded,filled", fontname="Arial"];
+    { rank=same;
+        art_0 [fillcolor="#ffcc66", label="Artista: carlos.p\n(ID: 45)"];
+    }
+    art_0 -> art_0 [dir=both, color="#2b5c8f"];
+    art_0 -> obra_0_0 [color="#2b5c8f"];
+    obra_0_0 [fillcolor="#cde4f7", label="Obra: mayor\nID: 58978\n[En Revision]"];
+}
