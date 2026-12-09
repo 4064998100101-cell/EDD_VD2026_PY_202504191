@@ -1,0 +1,5 @@
+digraph AVL_Bitacora {
+    rankdir=TB;
+    node [shape=record, style=filled, fontname="Arial"];
+    "987" [fillcolor="#d4edda", color="#28a745", label="{ID: 987 | Nombre: 'ticoti' | Estado: Aceptado | FE: 0}"];
+}

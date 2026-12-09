@@ -135,6 +135,20 @@ public:
         } while (actual != cabeza);
         return nullptr;
     }
+    
+    NodoArtistaCabecera* buscarArtistaPorObra(const string& idObra) const {
+        if (cabeza == nullptr) return nullptr;
+        NodoArtistaCabecera* art = cabeza;
+        do {
+            NodoObra* obra = art->inicioObras;
+            while (obra != nullptr) {
+                if (obra->idObra == idObra) return art;
+                obra = obra->siguiente;
+            }
+            art = art->siguiente;
+        } while (art != cabeza);
+        return nullptr;
+    }
 
     NodoObra* agregarObra(int idArtista, const string& nombreArtista,
                           const string& idObra, const string& titulo,

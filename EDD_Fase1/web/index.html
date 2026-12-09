@@ -17,7 +17,7 @@
       --bad: #c62828;
       --border: #d5dce2;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", Arial, sans-serif;
@@ -36,7 +36,7 @@
     }
     .brand { font-size: 18px; font-weight: 700; }
     .brand span { font-size: 12px; font-weight: 400; color: #cbd5e1; margin-left: 8px; }
-    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .nav-tabs button {
       background: #2e3740;
       color: #fff;
@@ -50,6 +50,17 @@
       background: var(--accent);
       border-color: var(--accent);
       font-weight: 600;
+    }
+    .nav-tabs button.locked-tab {
+      display: none;
+    }
+    .btn-logout {
+      background: #7f1d1d !important;
+      border-color: #991b1b !important;
+      display: none;
+    }
+    .btn-logout.visible {
+      display: inline-block;
     }
     main { max-width: 1180px; margin: 22px auto; padding: 0 16px; }
     .view { display: none; }
@@ -78,7 +89,7 @@
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .btn {
       padding: 9px 14px;
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
@@ -86,10 +97,20 @@
       background: var(--accent);
       color: #fff;
     }
-    .btn-ok { background: var(--ok); }
-    .btn-bad { background: var(--bad); }
-    .btn-warn { background: var(--warn); color: #1e242b; }
-    .btn-sec { background: #4b5563; }
+    .btn-ok { background: var(--ok); border-color: var(--ok); }
+    .btn-bad { background: var(--bad); border-color: var(--bad); }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #1e242b; }
+    .btn-sec { background: #4b5563; border-color: #4b5563; }
+    .btn-outline {
+      background: #f8fafc;
+      color: var(--ink);
+      border: 1px solid #94a3b8;
+    }
+    .btn-outline.active {
+      background: #d4edda;
+      border-color: #2e7d32;
+      color: #143d18;
+    }
     .link-btn {
       background: none;
       border: none;
@@ -101,18 +122,7 @@
     }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-    th { background: var(--accent-soft); }
-    .badge {
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-block;
-    }
-    .amarillo { background: #fff3cd; color: #7a5a00; }
-    .azul { background: #d0e7ff; color: #0c4a8a; }
-    .verde { background: #d4edda; color: #1b5e20; }
-    .rojo { background: #f8d7da; color: #842029; }
+    th { background: #e8e6dc; }
     .msg { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
     .report-img {
       max-width: 100%;
@@ -121,26 +131,53 @@
       margin-top: 12px;
       background: #fff;
     }
-    .recorrido-box {
-      background: #f8fafc;
+    .recorrido-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 340px) 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    @media (max-width: 780px) {
+      .recorrido-layout { grid-template-columns: 1fr; }
+    }
+    .recorrido-controles {
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
-      margin-top: 12px;
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      white-space: pre-wrap;
+      padding: 14px;
+      background: #fafaf7;
+    }
+    .arbol-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .orden-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .orden-selector button {
+      padding: 8px 6px;
+      font-size: 12px;
+    }
+    .recorrido-estado {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">PixelCanvas Pro <span>USAC • Estructuras de Datos</span></div>
-    <div class="nav-tabs">
-      <button class="active" onclick="mostrarVista('auth', this)">Inicio / Registro</button>
-      <button onclick="mostrarVista('artista', this)">Galería de Artista</button>
-      <button onclick="mostrarVista('admin', this)">Supervisión Admin</button>
-      <button onclick="mostrarVista('reportes', this)">Reportes y Recorridos</button>
+    <div class="nav-tabs" id="menuPrincipal">
+      <button id="tab-auth" class="active" onclick="mostrarVista('auth', this)">Inicio / Registro</button>
+      <button id="tab-artista" class="locked-tab" data-auth-only="true" data-roles="Artista,Administrador" onclick="mostrarVista('artista', this)">Galería de Artista</button>
+      <button id="tab-admin" class="locked-tab" data-auth-only="true" data-roles="Administrador" onclick="mostrarVista('admin', this)">Supervisión Admin</button>
+      <button id="tab-reportes" class="locked-tab" data-auth-only="true" data-roles="Artista,Administrador" onclick="mostrarVista('reportes', this)">Reportes y Recorridos</button>
+      <button id="btnCerrarSesion" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
     </div>
   </header>
 
@@ -179,7 +216,7 @@
       </div>
     </section>
 
-    <!-- 2. GALERÍA DEL ARTISTA (CARGA JSON DE PÍXELES -> MATRIZ DISPERSA) -->
+    <!-- 2. GALERÍA DEL ARTISTA -->
     <section id="artista" class="view">
       <div class="card">
         <h2>Galería de Artista — Cargar Obra desde JSON</h2>
@@ -306,27 +343,209 @@
       </div>
 
       <div class="card">
-        <h2>Recorridos de Estructuras (Pre Orden / In Orden / Post Orden)</h2>
-        <div class="row-actions">
-          <select id="estructuraRecorrido" style="max-width:160px;">
-            <option value="bst">BST</option>
-            <option value="avl">AVL</option>
-          </select>
-          <button class="btn" onclick="solicitarRecorrido('preorden')">Pre Orden</button>
-          <button class="btn" onclick="solicitarRecorrido('inorden')">In Orden</button>
-          <button class="btn" onclick="solicitarRecorrido('postorden')">Post Orden</button>
+        <h2>Recorrido de Estructuras: Visualización y Resultados</h2>
+        <div class="recorrido-layout">
+          <div class="recorrido-controles">
+            <div class="arbol-selector">
+              <button id="btnArbolAvl" type="button" class="btn btn-outline active" onclick="seleccionarArbol('avl')">AVL</button>
+              <button id="btnArbolBst" type="button" class="btn btn-outline" onclick="seleccionarArbol('bst')">BST</button>
+            </div>
+            <div class="orden-selector">
+              <button id="btnRecPreorden" type="button" class="btn btn-outline active" onclick="solicitarRecorrido('preorden')">Pre Orden</button>
+              <button id="btnRecInorden" type="button" class="btn btn-outline" onclick="solicitarRecorrido('inorden')">In Orden</button>
+              <button id="btnRecPostorden" type="button" class="btn btn-outline" onclick="solicitarRecorrido('postorden')">Post Orden</button>
+            </div>
+            <div id="estadoRecorrido" class="recorrido-estado">Árbol: AVL • Recorrido: Pre Orden</div>
+          </div>
+
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpoTablaRecorrido">
+                <tr>
+                  <td colspan="3">Selecciona un árbol y un recorrido para cargar los datos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div id="salidaRecorrido" class="recorrido-box">Selecciona una estructura y un tipo de recorrido para consultar el resultado.</div>
       </div>
     </section>
   </main>
 
   <script>
+    let sesionActiva = null; // { correo, rol }
+    let arbolActual = 'avl';
+    let recorridoActual = 'preorden';
+
+    function vistaPermitida(idVista) {
+      if (idVista === 'auth') return true;
+      if (!sesionActiva) return false;
+      const btn = document.getElementById(`tab-${idVista}`);
+      if (!btn) return false;
+      const roles = (btn.dataset.roles || '').split(',').map(r => r.trim()).filter(Boolean);
+      return roles.length === 0 || roles.includes(sesionActiva.rol);
+    }
+
+    function actualizarEstadoMenu() {
+      const botonesPrivados = document.querySelectorAll('#menuPrincipal button[data-auth-only="true"]');
+      const btnLogout = document.getElementById('btnCerrarSesion');
+
+      botonesPrivados.forEach(btn => {
+        const vista = btn.id.replace('tab-', '');
+        const permitido = vistaPermitida(vista);
+        btn.classList.toggle('locked-tab', !permitido);
+        btn.disabled = !permitido;
+      });
+
+      if (sesionActiva) {
+        btnLogout.classList.add('visible');
+        btnLogout.disabled = false;
+      } else {
+        btnLogout.classList.remove('visible');
+        btnLogout.disabled = true;
+      }
+    }
+
     function mostrarVista(id, btn) {
+      if (!vistaPermitida(id)) {
+        id = 'auth';
+        btn = document.getElementById('tab-auth');
+      }
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#menuPrincipal button[id^="tab-"]').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (btn) btn.classList.add('active');
+      const targetBtn = btn || document.getElementById(`tab-${id}`);
+      if (targetBtn) targetBtn.classList.add('active');
+      if (id === 'reportes' && sesionActiva) {
+        solicitarRecorrido(recorridoActual);
+      }
+    }
+
+    function establecerSesion(usuario) {
+      sesionActiva = usuario;
+      actualizarEstadoMenu();
+      if (!sesionActiva) {
+        mostrarVista('auth', document.getElementById('tab-auth'));
+        return;
+      }
+      if (sesionActiva.rol === 'Administrador') {
+        mostrarVista('admin', document.getElementById('tab-admin'));
+      } else {
+        mostrarVista('artista', document.getElementById('tab-artista'));
+      }
+    }
+
+    function cerrarSesion() {
+      sesionActiva = null;
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginMsg').textContent = 'Sesión cerrada.';
+      document.getElementById('cuerpoTablaRecorrido').innerHTML =
+        '<tr><td colspan="3">Inicia sesión para consultar los recorridos.</td></tr>';
+      actualizarEstadoMenu();
+      mostrarVista('auth', document.getElementById('tab-auth'));
+    }
+
+    function seleccionarArbol(arbol) {
+      if (!sesionActiva) return;
+      arbolActual = arbol;
+      document.getElementById('btnArbolAvl').classList.toggle('active', arbol === 'avl');
+      document.getElementById('btnArbolBst').classList.toggle('active', arbol === 'bst');
+      solicitarRecorrido(recorridoActual);
+    }
+
+    function actualizarBotonesOrden(tipo) {
+      document.getElementById('btnRecPreorden').classList.toggle('active', tipo === 'preorden');
+      document.getElementById('btnRecInorden').classList.toggle('active', tipo === 'inorden');
+      document.getElementById('btnRecPostorden').classList.toggle('active', tipo === 'postorden');
+    }
+
+    function escaparHtml(texto) {
+      return String(texto ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function renderizarFilasRecorrido(filas) {
+      const tbody = document.getElementById('cuerpoTablaRecorrido');
+      if (!Array.isArray(filas) || filas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3">Sin registros para este recorrido.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filas.map(item => `
+        <tr>
+          <td>${escaparHtml(item.id ?? item.idObra ?? '')}</td>
+          <td>${escaparHtml(item.nombre ?? '')}</td>
+          <td>${escaparHtml(item.correo ?? item.estado ?? '')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function parsearTextoLineasAFilas(texto) {
+      return texto
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean)
+        .map(linea => {
+          const partes = linea.split('|').map(p => p.trim());
+          const id = (partes[0] || '').replace(/^ID:\s*/i, '');
+          const nombre = (partes[1] || '').replace(/^Nombre:\s*/i, '');
+          const correoOEstado = (partes[2] || '').replace(/^(Correo|Estado):\s*/i, '');
+          return { id, nombre, correo: correoOEstado };
+        });
+    }
+
+    async function solicitarRecorrido(tipo) {
+      if (!sesionActiva) {
+        mostrarVista('auth', document.getElementById('tab-auth'));
+        return;
+      }
+      recorridoActual = tipo;
+      actualizarBotonesOrden(tipo);
+
+      const nombreArbol = arbolActual === 'bst' ? 'BST' : 'AVL';
+      const estadoEl = document.getElementById('estadoRecorrido');
+      const tbody = document.getElementById('cuerpoTablaRecorrido');
+      estadoEl.textContent = `Árbol: ${nombreArbol} • Recorrido: ${tipo} (cargando...)`;
+      tbody.innerHTML = '<tr><td colspan="3">Cargando recorrido...</td></tr>';
+
+      try {
+        const res = await fetch(
+          `/api/recorridos?estructura=${encodeURIComponent(arbolActual)}&tipo=${encodeURIComponent(tipo)}`
+        );
+        if (!res.ok) {
+          estadoEl.textContent = `Árbol: ${nombreArbol} • Recorrido: ${tipo} (HTTP ${res.status})`;
+          tbody.innerHTML = '<tr><td colspan="3">No se pudo consultar el recorrido en el servidor C++.</td></tr>';
+          return;
+        }
+
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          if (Array.isArray(data.items)) {
+            renderizarFilasRecorrido(data.items);
+          } else if (typeof data.resultado === 'string') {
+            renderizarFilasRecorrido(parsearTextoLineasAFilas(data.resultado));
+          } else {
+            renderizarFilasRecorrido([]);
+          }
+        } else {
+          const texto = await res.text();
+          renderizarFilasRecorrido(parsearTextoLineasAFilas(texto));
+        }
+        estadoEl.textContent = `Árbol: ${nombreArbol} • Recorrido: ${tipo}`;
+      } catch (e) {
+        estadoEl.textContent = `Árbol: ${nombreArbol} • Recorrido: ${tipo} (error de red)`;
+        tbody.innerHTML = '<tr><td colspan="3">Error de conexión con el servidor C++.</td></tr>';
+      }
     }
 
     function rellenarAdmin() {
@@ -384,11 +603,7 @@
           return;
         }
         msg.textContent = `Sesión iniciada como ${data.rol}.`;
-        if (data.rol === 'Administrador') {
-          mostrarVista('admin', document.querySelectorAll('.nav-tabs button')[2]);
-        } else {
-          mostrarVista('artista', document.querySelectorAll('.nav-tabs button')[1]);
-        }
+        establecerSesion({ correo, rol: data.rol || 'Artista' });
       } catch (e) {
         msg.textContent = 'No se pudo conectar con el servidor C++.';
       }
@@ -413,7 +628,7 @@
         });
         const data = await res.json();
         msg.textContent = data.agregados > 0
-          ? 'Cuenta de artista creada en el BST.'
+          ? 'Cuenta de artista creada en el BST. Ya puedes iniciar sesión.'
           : 'No se pudo crear la cuenta (verifica si el ID ya existe).';
       } catch (e) {
         msg.textContent = 'Error al comunicarse con C++.';
@@ -421,6 +636,7 @@
     }
 
     async function subirObraYGenerarMatriz() {
+      if (!sesionActiva) return;
       const idArtista = Number(document.getElementById('obraIdArtista').value);
       const nombreArtista = document.getElementById('obraNombreArtista').value.trim();
       const idObra = document.getElementById('obraId').value.trim();
@@ -471,6 +687,7 @@
     }
 
     async function evaluarObra(estado) {
+      if (!sesionActiva || sesionActiva.rol !== 'Administrador') return;
       const idObra = document.getElementById('evalIdObra').value.trim();
       const msg = document.getElementById('evalMsg');
       if (!idObra) {
@@ -493,6 +710,7 @@
     }
 
     async function adminGuardarUsuario() {
+      if (!sesionActiva || sesionActiva.rol !== 'Administrador') return;
       const id = Number(document.getElementById('adminUserId').value);
       const nombre = document.getElementById('adminUserNombre').value.trim();
       const correo = document.getElementById('adminUserCorreo').value.trim();
@@ -518,6 +736,7 @@
     }
 
     async function adminEliminarUsuario() {
+      if (!sesionActiva || sesionActiva.rol !== 'Administrador') return;
       const id = Number(document.getElementById('adminUserId').value);
       const msg = document.getElementById('adminUserMsg');
       if (!id) {
@@ -540,6 +759,7 @@
     }
 
     async function cargaMasivaUsuarios() {
+      if (!sesionActiva || sesionActiva.rol !== 'Administrador') return;
       const raw = document.getElementById('jsonCargaMasiva').value.trim();
       const msg = document.getElementById('cargaMasivaMsg');
       try {
@@ -557,6 +777,7 @@
     }
 
     async function verReporte(rutaPng, titulo) {
+      if (!sesionActiva) return;
       const msg = document.getElementById('reporteMsg');
       const img = document.getElementById('visorReporte');
       try {
@@ -570,6 +791,7 @@
     }
 
     function verMatrizObra() {
+      if (!sesionActiva) return;
       const idObra = document.getElementById('idObraMatriz').value.trim();
       const msg = document.getElementById('reporteMsg');
       const img = document.getElementById('visorReporte');
@@ -582,21 +804,7 @@
       msg.textContent = `Matriz Dispersa de la obra ${idObra}`;
     }
 
-    async function solicitarRecorrido(tipo) {
-      const est = document.getElementById('estructuraRecorrido').value;
-      const box = document.getElementById('salidaRecorrido');
-      try {
-        const res = await fetch(`/api/recorridos?estructura=${encodeURIComponent(est)}&tipo=${encodeURIComponent(tipo)}`);
-        if (!res.ok) {
-          box.textContent = `Endpoint /api/recorridos pendiente en main.cpp (${est.toUpperCase()} - ${tipo}).`;
-          return;
-        }
-        const data = await res.json();
-        box.textContent = data.resultado || JSON.stringify(data, null, 2);
-      } catch (e) {
-        box.textContent = 'Error al consultar el recorrido al servidor C++.';
-      }
-    }
+    actualizarEstadoMenu();
   </script>
 </body>
 </html>
