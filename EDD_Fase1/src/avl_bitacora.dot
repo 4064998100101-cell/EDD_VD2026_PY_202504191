@@ -1,7 +1,0 @@
-digraph AVL_Bitacora {
-    rankdir=TB;
-    node [shape=record, style=filled, fontname="Arial"];
-    "ART-010" [fillcolor="#d4edda", color="#28a745", label="{ID: ART-010 | Nombre: 'Guernica' | Estado: Aceptado | FE: -1}"];
-    "ART-010" -> "ART-005" [label="izq"];
-    "ART-005" [fillcolor="#f8d7da", color="#dc3545", label="{ID: ART-005 | Nombre: 'Mona Lisa' | Estado: Rechazado | FE: 0}"];
-}

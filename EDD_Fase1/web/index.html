@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelCanvas Pro — Interfaz</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --panel: #ffffff;
+      --ink: #1e242b;
+      --muted: #5f6b76;
+      --accent: #1f4e78;
+      --accent-soft: #e6eff7;
+      --ok: #2e7d32;
+      --warn: #f9a825;
+      --bad: #c62828;
+      --border: #d5dce2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-tabs button {
+      background: #2f3842;
+      color: #fff;
+      border: 1px solid #46525f;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .nav-tabs button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-size: 13px; margin-top: 10px; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .btn {
+      margin-top: 14px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-ok { background: var(--ok); }
+    .btn-bad { background: var(--bad); }
+    .btn-warn { background: var(--warn); color: #1e242b; }
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 22px);
+      gap: 1px;
+      background: #cfd6dd;
+      padding: 1px;
+      width: fit-content;
+      margin-top: 12px;
+    }
+    .pixel {
+      width: 22px;
+      height: 22px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--accent-soft); }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .amarillo { background: #fff3cd; color: #7a5a00; }
+    .azul { background: #d0e7ff; color: #0c4a8a; }
+    .verde { background: #d4edda; color: #1b5e20; }
+    .rojo { background: #f8d7da; color: #842029; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>PixelCanvas Pro</strong> — Plataforma de Pixel Art</div>
+    <div class="nav-tabs">
+      <button class="active" onclick="mostrarVista('auth', this)">Login / Registro</button>
+      <button onclick="mostrarVista('artista', this)">Galería y Lienzo</button>
+      <button onclick="mostrarVista('admin', this)">Panel Admin</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. LOGIN Y REGISTRO -->
+    <section id="auth" class="view active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Inicio de Sesión</h2>
+          <label>Correo Electrónico</label>
+          <input id="loginCorreo" type="email" placeholder="correo@ejemplo.com" />
+          <label>Contraseña</label>
+          <input id="loginPass" type="password" placeholder="••••••••" />
+          <button class="btn" onclick="simularLogin()">Iniciar Sesión</button>
+          <p id="loginMsg"></p>
+        </div>
+        <div class="card">
+          <h2>Registro de Nuevo Artista</h2>
+          <label>ID</label>
+          <input id="regId" type="number" placeholder="Ej. 50" />
+          <label>Nombre Completo</label>
+          <input id="regNombre" type="text" placeholder="Nombre del artista" />
+          <label>Correo Electrónico</label>
+          <input id="regCorreo" type="email" placeholder="artista@pixel.org" />
+          <label>Contraseña</label>
+          <input id="regPass" type="password" placeholder="Contraseña" />
+          <button class="btn btn-ok" onclick="registrarArtista()">Crear Cuenta</button>
+          <p id="regMsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GALERÍA Y MATRIZ DISPERSA -->
+    <section id="artista" class="view">
+      <div class="card">
+        <h2>Galería del Artista y Lienzo Disperso (16x16)</h2>
+        <label>Color activo</label>
+        <input id="colorPincel" type="color" value="#2e7d32" style="width: 120px; height: 40px; padding: 2px;" />
+        <button class="btn" onclick="exportarPixelesJson()">Exportar Píxeles (JSON)</button>
+        <button class="btn btn-warn" onclick="limpiarLienzo()">Limpiar Lienzo</button>
+        <div id="lienzo" class="canvas-grid"></div>
+        <pre id="jsonSalida" style="background:#f6f8fa; padding:12px; border-radius:6px; margin-top:14px; overflow:auto;"></pre>
+      </div>
+    </section>
+
+    <!-- 3. PANEL ADMINISTRADOR -->
+    <section id="admin" class="view">
+      <div class="card">
+        <h2>Obras Pendientes de Revisión (Bitácora AVL)</h2>
+        <table>
+          <thead>
+            <tr><th>ID Obra</th><th>Título</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tablaObras">
+            <tr>
+              <td>ART-010</td>
+              <td>Guernica</td>
+              <td><span id="est-10" class="badge amarillo">En Revisión</span></td>
+              <td>
+                <button class="btn btn-ok" onclick="evaluarObra('10', 'Aceptado', 'verde')">Aceptar</button>
+                <button class="btn btn-bad" onclick="evaluarObra('10', 'Rechazado', 'rojo')">Rechazar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Usuarios (BST) y Recorridos</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="alert('Solicitar recorrido Preorden al backend C++')">Preorden</button>
+          <button class="btn" onclick="alert('Solicitar recorrido Inorden al backend C++')">Inorden</button>
+          <button class="btn" onclick="alert('Solicitar recorrido Postorden al backend C++')">Postorden</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Obras / Semáforo</th></tr>
+          </thead>
+          <tbody id="tablaUsuarios">
+            <tr>
+              <td>050</td>
+              <td>Carlos Pérez</td>
+              <td>carlos_p@pixel.org</td>
+              <td><span class="badge amarillo">2 — Amarillo</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pixelesActivos = new Map();
+
+    function mostrarVista(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function crearLienzo() {
+      const cont = document.getElementById('lienzo');
+      cont.innerHTML = '';
+      for (let f = 0; f < 16; f++) {
+        for (let c = 0; c < 16; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'pixel';
+          cell.dataset.fila = f;
+          cell.dataset.col = c;
+          cell.onclick = () => {
+            const color = document.getElementById('colorPincel').value;
+            const key = `${f},${c}`;
+            if (cell.style.backgroundColor && pixelesActivos.get(key)?.color === color) {
+              cell.style.backgroundColor = '#ffffff';
+              pixelesActivos.delete(key);
+            } else {
+              cell.style.backgroundColor = color;
+              pixelesActivos.set(key, { fila: f, columna: c, color });
+            }
+          };
+          cont.appendChild(cell);
+        }
+      }
+    }
+
+    function limpiarLienzo() {
+      pixelesActivos.clear();
+      crearLienzo();
+      document.getElementById('jsonSalida').textContent = '';
+    }
+
+    function exportarPixelesJson() {
+      const payload = [{
+        id_capa: 1,
+        pixeles: Array.from(pixelesActivos.values())
+      }];
+      document.getElementById('jsonSalida').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function simularLogin() {
+      const correo = document.getElementById('loginCorreo').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const msg = document.getElementById('loginMsg');
+      if (correo === 'pixeladmin@pixelart.org' && pass === 'VD2026') {
+        msg.textContent = 'Sesión iniciada como Administrador Global.';
+        mostrarVista('admin');
+      } else if (correo) {
+        msg.textContent = `Sesión iniciada como Artista (${correo}).`;
+        mostrarVista('artista');
+      } else {
+        msg.textContent = 'Ingresa un correo válido.';
+      }
+    }
+
+    function registrarArtista() {
+      const id = document.getElementById('regId').value;
+      const nombre = document.getElementById('regNombre').value.trim();
+      const correo = document.getElementById('regCorreo').value.trim();
+      const msg = document.getElementById('regMsg');
+      if (!id || !nombre || !correo) {
+        msg.textContent = 'Completa ID, nombre y correo.';
+        return;
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${id}</td><td>${nombre}</td><td>${correo}</td><td><span class="badge amarillo">0 — Amarillo</span></td>`;
+      document.getElementById('tablaUsuarios').appendChild(tr);
+      msg.textContent = 'Artista agregado a la vista (conéctalo a ArbolUSuariosBST en C++).';
+    }
+
+    function evaluarObra(id, estado, claseBadge) {
+      const span = document.getElementById(`est-${id}`);
+      span.textContent = estado;
+      span.className = `badge ${claseBadge}`;
+    }
+
+    crearLienzo();
+  </script>
+</body>
+</html>

@@ -1,3 +1,11 @@
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <cstdlib>
+#include <limits>
+#include <cctype>
+
 #include "ArbolBST.cpp"
 #include "MatrizDispersa.cpp"
 #include "ListaDeListas.cpp"
@@ -5,153 +13,288 @@
 
 using namespace std;
 
+namespace {
+
+void limpiarEntrada() {
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+}
+
+string normalizarRol(const string& rolRaw) {
+    string limpio;
+    for (char c : rolRaw) {
+        if (!isspace(static_cast<unsigned char>(c))) {
+            limpio += static_cast<char>(tolower(static_cast<unsigned char>(c)));
+        }
+    }
+    if (limpio == "administrador" || limpio == "admin") {
+        return "Administrador";
+    }
+    return "Artista";
+}
+
+string extraerCampoJson(const string& bloque, const string& clave) {
+    string patron = "\"" + clave + "\"";
+    size_t pos = bloque.find(patron);
+    if (pos == string::npos) return "";
+
+    size_t dosPuntos = bloque.find(':', pos + patron.size());
+    if (dosPuntos == string::npos) return "";
+
+    size_t i = dosPuntos + 1;
+    while (i < bloque.size() && (bloque[i] == ' ' || bloque[i] == '\t' || bloque[i] == '\n' || bloque[i] == '\r')) {
+        i++;
+    }
+    if (i >= bloque.size()) return "";
+
+    if (bloque[i] == '"') {
+        i++;
+        string valor;
+        while (i < bloque.size() && bloque[i] != '"') {
+            valor += bloque[i];
+            i++;
+        }
+        return valor;
+    } else {
+        string valor;
+        while (i < bloque.size() && bloque[i] != ',' && bloque[i] != '}' && bloque[i] != '\n' && bloque[i] != '\r') {
+            if (bloque[i] != ' ' && bloque[i] != '\t') valor += bloque[i];
+            i++;
+        }
+        return valor;
+    }
+}
+
+int cargarUsuariosDesdeJson(const string& ruta,
+                            ArbolUSuariosBST& bstUsuarios,
+                            ListaDeListasCarteras& carteras) {
+    ifstream archivo(ruta);
+    if (!archivo.is_open()) {
+        cout << "No se pudo abrir el archivo JSON: " << ruta << "\n";
+        return 0;
+    }
+
+    stringstream buffer;
+    buffer << archivo.rdbuf();
+    string contenido = buffer.str();
+    archivo.close();
+
+    int agregados = 0;
+    size_t pos = 0;
+    while ((pos = contenido.find('{', pos)) != string::npos) {
+        size_t fin = contenido.find('}', pos);
+        if (fin == string::npos) break;
+
+        string objeto = contenido.substr(pos, fin - pos + 1);
+        string sId = extraerCampoJson(objeto, "id");
+        string nombre = extraerCampoJson(objeto, "nombre");
+        string correo = extraerCampoJson(objeto, "correo");
+        string contrasena = extraerCampoJson(objeto, "contrasena");
+        if (contrasena.empty()) {
+            contrasena = extraerCampoJson(objeto, "contraseña");
+        }
+        string rolRaw = extraerCampoJson(objeto, "rol");
+        string rol = rolRaw.empty() ? "Artista" : normalizarRol(rolRaw);
+        string sObras = extraerCampoJson(objeto, "obras");
+
+        if (!sId.empty() && !nombre.empty() && !correo.empty()) {
+            int id = atoi(sId.c_str());
+            int obras = (rol == "Administrador" || sObras.empty()) ? 0 : atoi(sObras.c_str());
+
+            if (bstUsuarios.insertar(Usuario(id, nombre, correo, contrasena, rol, obras))) {
+                if (rol == "Artista") {
+                    carteras.registrarArtista(id, nombre);
+                }
+                agregados++;
+            }
+        }
+        pos = fin + 1;
+    }
+
+    cout << "Usuarios agregados desde JSON: " << agregados << "\n";
+    return agregados;
+}
+
+void menuArtista(ArbolUSuariosBST& bstUsuarios, ListaDeListasCarteras& carteras) {
+    int op = -1;
+    while (op != 0) {
+        cout << "\n--- MENU ARTISTA ---\n"
+             << "1. Registrar artista manualmente\n"
+             << "2. Agregar usuario/admin desde JSON\n"
+             << "3. Crear obra en cartera\n"
+             << "4. Cargar lienzo desde JSON a una obra\n"
+             << "5. Generar grafico de matriz de una obra\n"
+             << "0. Volver\n"
+             << "Opcion: ";
+        if (!(cin >> op)) { limpiarEntrada(); continue; }
+        limpiarEntrada();
+
+        if (op == 1) {
+            int id;
+            string nombre, correo, pass;
+            cout << "ID: "; cin >> id; limpiarEntrada();
+            cout << "Nombre: "; getline(cin, nombre);
+            cout << "Correo: "; getline(cin, correo);
+            cout << "Contrasena: "; getline(cin, pass);
+
+            if (bstUsuarios.insertar(Usuario(id, nombre, correo, pass, "Artista", 0))) {
+                carteras.registrarArtista(id, nombre);
+                cout << "Artista registrado.\n";
+            } else {
+                cout << "No se pudo registrar (ID duplicado).\n";
+            }
+        } else if (op == 2) {
+            string ruta;
+            cout << "Ruta del archivo JSON (artistas o admins): ";
+            getline(cin, ruta);
+            cargarUsuariosDesdeJson(ruta, bstUsuarios, carteras);
+        } else if (op == 3) {
+            int idArt;
+            string idObra, titulo;
+            cout << "ID del artista: "; cin >> idArt; limpiarEntrada();
+            Usuario* u = bstUsuarios.buscar(idArt);
+            if (!u || u->rol != "Artista") {
+                cout << "Artista no encontrado.\n";
+                continue;
+            }
+            cout << "ID de obra: "; getline(cin, idObra);
+            cout << "Titulo: "; getline(cin, titulo);
+            carteras.agregarObra(u->id, u->nombre, idObra, titulo, "En Revision");
+            if (NodoArtistaCabecera* art = carteras.buscarArtista(u->id)) {
+                bstUsuarios.actualizarCantidadObras(u->id, art->cantidadObras);
+            }
+            cout << "Obra agregada.\n";
+        } else if (op == 4) {
+            string idObra, ruta;
+            cout << "ID de obra: "; getline(cin, idObra);
+            cout << "Ruta JSON de lienzo: "; getline(cin, ruta);
+            NodoObra* obra = carteras.buscarObra(idObra);
+            if (!obra) {
+                cout << "Obra no encontrada.\n";
+            } else {
+                carteras.cargarLienzoDesdeJSON(obra, ruta);
+            }
+        } else if (op == 5) {
+            string idObra, base;
+            cout << "ID de obra: "; getline(cin, idObra);
+            cout << "Nombre base de reporte: "; getline(cin, base);
+            NodoObra* obra = carteras.buscarObra(idObra);
+            if (!obra) {
+                cout << "Obra no encontrada.\n";
+            } else {
+                obra->lienzo.generarGrafico(base);
+            }
+        }
+    }
+}
+
+void menuAdmin(ArbolUSuariosBST& bstUsuarios,
+               ListaDeListasCarteras& carteras,
+               ArbolAVLBitacora& avlBitacora) {
+    string correo, pass;
+    cout << "Correo admin: "; getline(cin, correo);
+    cout << "Contrasena: "; getline(cin, pass);
+    if (correo != "pixeladmin@pixelart.org" || pass != "VD2026") {
+        cout << "Credenciales invalidas.\n";
+        return;
+    }
+
+    int op = -1;
+    while (op != 0) {
+        cout << "\n--- MENU ADMINISTRADOR ---\n"
+             << "1. Evaluar obra (Aceptado / Rechazado -> AVL)\n"
+             << "2. Carga masiva de usuarios/admins desde JSON\n"
+             << "3. Eliminar usuario del BST\n"
+             << "4. Ver recorridos BST (Pre / In / Post)\n"
+             << "5. Ver recorridos AVL Bitacora (Pre / In / Post)\n"
+             << "6. Generar graficos Graphviz\n"
+             << "0. Cerrar sesion admin\n"
+             << "Opcion: ";
+        if (!(cin >> op)) { limpiarEntrada(); continue; }
+        limpiarEntrada();
+
+        if (op == 1) {
+            string idObra;
+            int decision;
+            cout << "ID de obra a evaluar: "; getline(cin, idObra);
+            cout << "1 = Aceptado | 2 = Rechazado: "; cin >> decision; limpiarEntrada();
+            NodoObra* obra = carteras.buscarObra(idObra);
+            if (!obra) {
+                cout << "Obra no encontrada.\n";
+                continue;
+            }
+            string estado = (decision == 1) ? "Aceptado" : "Rechazado";
+            carteras.actualizarEstadoObra(idObra, estado);
+            avlBitacora.insertar(ObraEvaluada(idObra, obra->titulo, estado));
+            cout << "Obra evaluada como " << estado << " y registrada en AVL.\n";
+        } else if (op == 2) {
+            string ruta;
+            cout << "Ruta del archivo JSON: "; getline(cin, ruta);
+            cargarUsuariosDesdeJson(ruta, bstUsuarios, carteras);
+        } else if (op == 3) {
+            int id;
+            cout << "ID de usuario a eliminar: "; cin >> id; limpiarEntrada();
+            if (id == 100) {
+                cout << "No se puede eliminar al administrador global.\n";
+            } else if (bstUsuarios.eliminar(id)) {
+                cout << "Usuario eliminado del BST.\n";
+            } else {
+                cout << "Usuario no encontrado.\n";
+            }
+        } else if (op == 4) {
+            cout << "[BST Preorden]\n"; bstUsuarios.mostrarPreorden();
+            cout << "[BST Inorden]\n"; bstUsuarios.mostrarInorden();
+            cout << "[BST Postorden]\n"; bstUsuarios.mostrarPostorden();
+        } else if (op == 5) {
+            cout << "[AVL Preorden]\n"; avlBitacora.mostrarPreorden();
+            cout << "[AVL Inorden]\n"; avlBitacora.mostrarInorden();
+            cout << "[AVL Postorden]\n"; avlBitacora.mostrarPostorden();
+        } else if (op == 6) {
+            bstUsuarios.generarGrafico("bst_usuarios");
+            carteras.generarGrafico("lista_de_listas");
+            avlBitacora.generarGrafico("avl_bitacora");
+        }
+    }
+}
+
+} // namespace
+
 int main() {
     ArbolUSuariosBST bstUsuarios;
     ListaDeListasCarteras carteras;
     ArbolAVLBitacora avlBitacora;
 
-    // Administrador global segun enunciado
+    // Administrador global requerido por el enunciado
     bstUsuarios.insertar(Usuario(100, "admin_sys", "pixeladmin@pixelart.org", "VD2026", "Administrador", 0));
 
-    // Datos de ejemplo para verificar que las 4 estructuras funcionan juntas
-    bstUsuarios.insertar(Usuario(50, "carlos_p", "carlos@pixel.org", "1234", "Artista", 0));
-    bstUsuarios.insertar(Usuario(150, "pedro_r", "pedro@pixel.org", "1234", "Artista", 0));
+    int opcion = -1;
+    while (opcion != 0) {
+        cout << "\n=== PIXELCANVAS PRO ===\n"
+             << "1. Acceso / Acciones de Artista\n"
+             << "2. Acceso Administrador\n"
+             << "0. Salir\n"
+             << "Seleccione una opcion: ";
+        if (!(cin >> opcion)) {
+            limpiarEntrada();
+            continue;
+        }
+        limpiarEntrada();
 
-    NodoObra* obra1 = carteras.agregarObra(50, "carlos_p", "ART-010", "Guernica", "En Revision");
-// Fila 0 (tallo superior)
-obra1->lienzo.insertarPixel(0, 5, "#111111");
-obra1->lienzo.insertarPixel(0, 6, "#111111");
-
-// Fila 1 (tallo verde y borde)
-obra1->lienzo.insertarPixel(1, 4, "#111111");
-obra1->lienzo.insertarPixel(1, 5, "#2E9E36");
-obra1->lienzo.insertarPixel(1, 6, "#2E9E36");
-obra1->lienzo.insertarPixel(1, 7, "#111111");
-
-// Fila 2
-obra1->lienzo.insertarPixel(2, 2, "#111111");
-obra1->lienzo.insertarPixel(2, 3, "#111111");
-obra1->lienzo.insertarPixel(2, 5, "#2E9E36");
-obra1->lienzo.insertarPixel(2, 6, "#111111");
-obra1->lienzo.insertarPixel(2, 7, "#111111");
-obra1->lienzo.insertarPixel(2, 8, "#111111");
-
-// Fila 3 (borde superior de la calabaza)
-obra1->lienzo.insertarPixel(3, 1, "#111111");
-obra1->lienzo.insertarPixel(3, 2, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 3, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 5, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 7, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 8, "#E87A1E");
-obra1->lienzo.insertarPixel(3, 9, "#111111");
-
-// Fila 4
-obra1->lienzo.insertarPixel(4, 0, "#111111");
-obra1->lienzo.insertarPixel(4, 1, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 2, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 3, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 5, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 7, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 8, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 9, "#E87A1E");
-obra1->lienzo.insertarPixel(4, 10, "#111111");
-
-// Fila 5 (ojos y boca)
-obra1->lienzo.insertarPixel(5, 0, "#111111");
-obra1->lienzo.insertarPixel(5, 1, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 2, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 3, "#111111");
-obra1->lienzo.insertarPixel(5, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 5, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 7, "#111111");
-obra1->lienzo.insertarPixel(5, 8, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 9, "#E87A1E");
-obra1->lienzo.insertarPixel(5, 10, "#111111");
-
-// Fila 6 (mejillas rosadas, ojos y nariz/boca central)
-obra1->lienzo.insertarPixel(6, 0, "#111111");
-obra1->lienzo.insertarPixel(6, 1, "#E87A1E");
-obra1->lienzo.insertarPixel(6, 2, "#E8A598");
-obra1->lienzo.insertarPixel(6, 3, "#111111");
-obra1->lienzo.insertarPixel(6, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(6, 5, "#111111");
-obra1->lienzo.insertarPixel(6, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(6, 7, "#111111");
-obra1->lienzo.insertarPixel(6, 8, "#E8A598");
-obra1->lienzo.insertarPixel(6, 9, "#E87A1E");
-obra1->lienzo.insertarPixel(6, 10, "#111111");
-
-// Fila 7
-obra1->lienzo.insertarPixel(7, 0, "#111111");
-obra1->lienzo.insertarPixel(7, 1, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 2, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 3, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 5, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 7, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 8, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 9, "#E87A1E");
-obra1->lienzo.insertarPixel(7, 10, "#111111");
-
-// Fila 8
-obra1->lienzo.insertarPixel(8, 0, "#111111");
-obra1->lienzo.insertarPixel(8, 1, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 2, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 3, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 5, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 7, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 8, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 9, "#E87A1E");
-obra1->lienzo.insertarPixel(8, 10, "#111111");
-
-// Fila 9
-obra1->lienzo.insertarPixel(9, 1, "#111111");
-obra1->lienzo.insertarPixel(9, 2, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 3, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 4, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 5, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 6, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 7, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 8, "#E87A1E");
-obra1->lienzo.insertarPixel(9, 9, "#111111");
-
-// Fila 10 (base inferior)
-obra1->lienzo.insertarPixel(10, 2, "#111111");
-obra1->lienzo.insertarPixel(10, 3, "#111111");
-obra1->lienzo.insertarPixel(10, 4, "#111111");
-obra1->lienzo.insertarPixel(10, 5, "#111111");
-obra1->lienzo.insertarPixel(10, 6, "#111111");
-obra1->lienzo.insertarPixel(10, 7, "#111111");
-obra1->lienzo.insertarPixel(10, 8, "#111111");
-
-    NodoObra* obra2 = carteras.agregarObra(50, "carlos_p", "ART-005", "Mona Lisa", "En Revision");
-    obra2->lienzo.insertarPixel(0, 0, "#FFD700");
-
-    // Sincronizar conteo de obras en el BST para el semaforo
-    if (NodoArtistaCabecera* art = carteras.buscarArtista(50)) {
-        bstUsuarios.actualizarCantidadObras(50, art->cantidadObras);
+        switch (opcion) {
+            case 1:
+                menuArtista(bstUsuarios, carteras);
+                break;
+            case 2:
+                menuAdmin(bstUsuarios, carteras, avlBitacora);
+                break;
+            case 0:
+                cout << "Saliendo de PixelCanvas Pro...\n";
+                break;
+            default:
+                cout << "Opcion no valida.\n";
+                break;
+        }
     }
-
-    // Evaluacion del administrador: actualiza estado en Lista de Listas e inserta en AVL
-    carteras.actualizarEstadoObra("ART-010", "Aceptado");
-    avlBitacora.insertar(ObraEvaluada("ART-010", "Guernica", "Aceptado"));
-
-    carteras.actualizarEstadoObra("ART-005", "Rechazado");
-    avlBitacora.insertar(ObraEvaluada("ART-005", "Mona Lisa", "Rechazado"));
-
-    // Generar los 4 reportes Graphviz
-    bstUsuarios.generarGrafico("bst_usuarios");
-    carteras.generarGrafico("lista_de_listas");
-    obra1->lienzo.generarGrafico("matriz_art010");
-    avlBitacora.generarGrafico("avl_bitacora");
 
     return 0;
 }
