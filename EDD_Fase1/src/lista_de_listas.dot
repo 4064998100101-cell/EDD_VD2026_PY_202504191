@@ -28,4 +28,10 @@ digraph ListaDeListas {
     art_10 -> art_11 [dir=both, color="#2b5c8f"];
     art_11 -> art_12 [dir=both, color="#2b5c8f"];
     art_12 -> art_0 [dir=both, color="#2b5c8f"];
+    art_1 -> obra_1_0 [color="#2b5c8f"];
+    obra_1_0 [fillcolor="#cde4f7", label="Obra: garfield\nID: XXXX\n[Aceptado]"];
+    obra_1_0 -> obra_1_1 [dir=both, color="#2b5c8f"];
+    obra_1_1 [fillcolor="#cde4f7", label="Obra: corazon\nID: XXX\n[Rechazado]"];
+    obra_1_1 -> obra_1_2 [dir=both, color="#2b5c8f"];
+    obra_1_2 [fillcolor="#cde4f7", label="Obra: corazon plagio\nID: X\n[Aceptado]"];
 }

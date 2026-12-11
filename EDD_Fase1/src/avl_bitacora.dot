@@ -1,0 +1,9 @@
+digraph AVL_Bitacora {
+    rankdir=TB;
+    node [shape=record, style=filled, fontname="Arial"];
+    "XXX" [fillcolor="#f8d7da", color="#dc3545", label="{ID: XXX | Nombre: 'corazon' | Estado: Rechazado | FE: 0}"];
+    "XXX" -> "X" [label="izq"];
+    "X" [fillcolor="#d4edda", color="#28a745", label="{ID: X | Nombre: 'corazon plagio' | Estado: Aceptado | FE: 0}"];
+    "XXX" -> "XXXX" [label="der"];
+    "XXXX" [fillcolor="#d4edda", color="#28a745", label="{ID: XXXX | Nombre: 'garfield' | Estado: Aceptado | FE: 0}"];
+}
