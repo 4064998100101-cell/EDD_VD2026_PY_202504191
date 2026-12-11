@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -32,36 +31,44 @@ class ArbolAVLBitacora {
 private:
     NodoAVL* raiz;
 
-    int obtenerAltura(NodoAVL* n) const {
+    int obtenerAltura(const NodoAVL* n) const {
         return n == nullptr ? 0 : n->altura;
     }
 
-    int obtenerFE(NodoAVL* n) const {
+    int obtenerFE(const NodoAVL* n) const {
         if (n == nullptr) return 0;
         return obtenerAltura(n->der) - obtenerAltura(n->izq);
     }
 
     void actualizarAltura(NodoAVL* n) {
         if (n != nullptr) {
-            n->altura = 1 + max(obtenerAltura(n->izq), obtenerAltura(n->der));
+            int altIzq = obtenerAltura(n->izq);
+            int altDer = obtenerAltura(n->der);
+            n->altura = 1 + (altIzq > altDer ? altIzq : altDer);
         }
     }
 
     NodoAVL* rotacionDerecha(NodoAVL* y) {
+        if (y == nullptr || y->izq == nullptr) return y;
         NodoAVL* x = y->izq;
         NodoAVL* T2 = x->der;
+
         x->der = y;
         y->izq = T2;
+
         actualizarAltura(y);
         actualizarAltura(x);
         return x;
     }
 
     NodoAVL* rotacionIzquierda(NodoAVL* x) {
+        if (x == nullptr || x->der == nullptr) return x;
         NodoAVL* y = x->der;
         NodoAVL* T2 = y->izq;
+
         y->izq = x;
         x->der = T2;
+
         actualizarAltura(x);
         actualizarAltura(y);
         return y;
@@ -77,53 +84,57 @@ private:
         } else if (dato.idObra > nodo->dato.idObra) {
             nodo->der = insertarRec(nodo->der, dato);
         } else {
+            string correoPreservado = dato.correo.empty() ? nodo->dato.correo : dato.correo;
             nodo->dato = dato;
+            nodo->dato.correo = correoPreservado;
             return nodo;
         }
 
         actualizarAltura(nodo);
         int fe = obtenerFE(nodo);
 
-        if (fe > 1 && dato.idObra < nodo->izq->dato.idObra) {
-            return rotacionDerecha(nodo);
-        }
-        if (fe > 1 && dato.idObra > nodo->izq->dato.idObra) {
-            nodo->izq = rotacionIzquierda(nodo->izq);
-            return rotacionDerecha(nodo);
-        }
-        if (fe < -1 && dato.idObra > nodo->der->dato.idObra) {
+        // Desbalance hacia la derecha (FE > 1)
+        if (fe > 1 && nodo->der != nullptr) {
+            if (obtenerFE(nodo->der) < 0) {
+                nodo->der = rotacionDerecha(nodo->der);
+            }
             return rotacionIzquierda(nodo);
         }
-        if (fe < -1 && dato.idObra < nodo->der->dato.idObra) {
-            nodo->der = rotacionDerecha(nodo->der);
-            return rotacionIzquierda(nodo);
+
+        // Desbalance hacia la izquierda (FE < -1)
+        if (fe < -1 && nodo->izq != nullptr) {
+            if (obtenerFE(nodo->izq) > 0) {
+                nodo->izq = rotacionIzquierda(nodo->izq);
+            }
+            return rotacionDerecha(nodo);
         }
 
         return nodo;
     }
 
-    void imprimirFila(NodoAVL* n) const {
+    void imprimirFila(const NodoAVL* n) const {
+        if (n == nullptr) return;
         cout << "ID: " << n->dato.idObra
              << " | Nombre: " << n->dato.nombre
              << " | Estado: " << n->dato.estado
              << " | FE: " << obtenerFE(n) << endl;
     }
 
-    void preordenRec(NodoAVL* n) const {
+    void preordenRec(const NodoAVL* n) const {
         if (n == nullptr) return;
         imprimirFila(n);
         preordenRec(n->izq);
         preordenRec(n->der);
     }
 
-    void inordenRec(NodoAVL* n) const {
+    void inordenRec(const NodoAVL* n) const {
         if (n == nullptr) return;
         inordenRec(n->izq);
         imprimirFila(n);
         inordenRec(n->der);
     }
 
-    void postordenRec(NodoAVL* n) const {
+    void postordenRec(const NodoAVL* n) const {
         if (n == nullptr) return;
         postordenRec(n->izq);
         postordenRec(n->der);
@@ -150,21 +161,21 @@ private:
                 "\",\"correo\":\"" + escaparJson(terceraColumna) + "\"}";
     }
 
-    void acumularPreordenJson(NodoAVL* n, string& json, bool& primero) const {
+    void acumularPreordenJson(const NodoAVL* n, string& json, bool& primero) const {
         if (n == nullptr) return;
         agregarItemJson(n->dato, json, primero);
         acumularPreordenJson(n->izq, json, primero);
         acumularPreordenJson(n->der, json, primero);
     }
 
-    void acumularInordenJson(NodoAVL* n, string& json, bool& primero) const {
+    void acumularInordenJson(const NodoAVL* n, string& json, bool& primero) const {
         if (n == nullptr) return;
         acumularInordenJson(n->izq, json, primero);
         agregarItemJson(n->dato, json, primero);
         acumularInordenJson(n->der, json, primero);
     }
 
-    void acumularPostordenJson(NodoAVL* n, string& json, bool& primero) const {
+    void acumularPostordenJson(const NodoAVL* n, string& json, bool& primero) const {
         if (n == nullptr) return;
         acumularPostordenJson(n->izq, json, primero);
         acumularPostordenJson(n->der, json, primero);
@@ -182,7 +193,7 @@ private:
         return out;
     }
 
-    void generarDotRec(NodoAVL* n, ofstream& archivo) const {
+    void generarDotRec(const NodoAVL* n, ofstream& archivo) const {
         if (n == nullptr) return;
 
         bool aceptado = (n->dato.estado == "Aceptado" || n->dato.estado == "Aprobado");
@@ -219,7 +230,11 @@ private:
 
 public:
     ArbolAVLBitacora() : raiz(nullptr) {}
-    ~ArbolAVLBitacora() { destruirRec(raiz); }
+
+    ~ArbolAVLBitacora() {
+        destruirRec(raiz);
+        raiz = nullptr;
+    }
 
     bool estaVacio() const { return raiz == nullptr; }
 
@@ -247,13 +262,17 @@ public:
 
     void generarGrafico(const string& nombreBase = "avl_bitacora") const {
         if (estaVacio()) {
-            cout << "El arbol de la bitacora esta mas vacio que mi alacena" << endl;
+            cout << "El arbol de la bitacora esta vacio." << endl;
             return;
         }
         string rutaDot = nombreBase + ".dot";
         string rutaPng = nombreBase + ".png";
 
         ofstream archivo(rutaDot);
+        if (!archivo.is_open()) {
+            cout << "No se pudo crear el archivo DOT: " << rutaDot << endl;
+            return;
+        }
         archivo << "digraph AVL_Bitacora {\n";
         archivo << "    rankdir=TB;\n";
         archivo << "    node [shape=record, style=filled, fontname=\"Arial\"];\n";
@@ -265,7 +284,7 @@ public:
         if (system(cmd.c_str()) == 0) {
             cout << "Reporte generado: " << rutaPng << endl;
         } else {
-            cout << "Error al ejecutar Nuesto Graphviz" << endl;
+            cout << "Error al ejecutar Graphviz ('dot')." << endl;
         }
     }
 };
