@@ -51,7 +51,8 @@
       border-color: var(--accent);
       font-weight: 600;
     }
-    .nav-tabs button.locked-tab {
+    .nav-tabs button.locked-tab,
+    .admin-only-control.hidden-by-role {
       display: none;
     }
     .btn-logout {
@@ -174,7 +175,7 @@
     <div class="brand">PixelCanvas Pro <span>USAC • Estructuras de Datos</span></div>
     <div class="nav-tabs" id="menuPrincipal">
       <button id="tab-auth" class="active" onclick="mostrarVista('auth', this)">Inicio / Registro</button>
-      <button id="tab-artista" class="locked-tab" data-auth-only="true" data-roles="Artista,Administrador" onclick="mostrarVista('artista', this)">Galería de Artista</button>
+      <button id="tab-artista" class="locked-tab" data-auth-only="true" data-roles="Artista" onclick="mostrarVista('artista', this)">Galería de Artista</button>
       <button id="tab-admin" class="locked-tab" data-auth-only="true" data-roles="Administrador" onclick="mostrarVista('admin', this)">Supervisión Admin</button>
       <button id="tab-reportes" class="locked-tab" data-auth-only="true" data-roles="Artista,Administrador" onclick="mostrarVista('reportes', this)">Reportes y Recorridos</button>
       <button id="btnCerrarSesion" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
@@ -328,7 +329,7 @@
         <h2>Reportes Gráficos con Graphviz</h2>
         <div class="row-actions">
           <button class="btn" onclick="verReporte('/bst_usuarios.png', 'Árbol BST de Usuarios')">Árbol de Artistas (BST)</button>
-          <button class="btn" onclick="verReporte('/lista_de_listas.png', 'Lista de Listas de Carteras')">Inventario de Arte (Lista de Listas)</button>
+          <button id="btnReporteListaListas" class="btn admin-only-control" onclick="verReporte('/lista_de_listas.png', 'Lista de Listas de Carteras')">Inventario de Arte (Lista de Listas)</button>
           <button class="btn" onclick="verReporte('/avl_bitacora.png', 'Árbol AVL de Bitácora')">Bitácora de Arte (AVL)</button>
         </div>
         <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:12px;">
@@ -396,12 +397,17 @@
     function actualizarEstadoMenu() {
       const botonesPrivados = document.querySelectorAll('#menuPrincipal button[data-auth-only="true"]');
       const btnLogout = document.getElementById('btnCerrarSesion');
+      const esAdmin = sesionActiva && sesionActiva.rol === 'Administrador';
 
       botonesPrivados.forEach(btn => {
         const vista = btn.id.replace('tab-', '');
         const permitido = vistaPermitida(vista);
         btn.classList.toggle('locked-tab', !permitido);
         btn.disabled = !permitido;
+      });
+
+      document.querySelectorAll('.admin-only-control').forEach(el => {
+        el.classList.toggle('hidden-by-role', !esAdmin);
       });
 
       if (sesionActiva) {
@@ -636,7 +642,7 @@
     }
 
     async function subirObraYGenerarMatriz() {
-      if (!sesionActiva) return;
+      if (!sesionActiva || sesionActiva.rol !== 'Artista') return;
       const idArtista = Number(document.getElementById('obraIdArtista').value);
       const nombreArtista = document.getElementById('obraNombreArtista').value.trim();
       const idObra = document.getElementById('obraId').value.trim();
@@ -778,6 +784,7 @@
 
     async function verReporte(rutaPng, titulo) {
       if (!sesionActiva) return;
+      if (rutaPng === '/lista_de_listas.png' && sesionActiva.rol !== 'Administrador') return;
       const msg = document.getElementById('reporteMsg');
       const img = document.getElementById('visorReporte');
       try {
