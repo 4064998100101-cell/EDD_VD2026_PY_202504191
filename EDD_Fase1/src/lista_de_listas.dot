@@ -1,0 +1,31 @@
+digraph ListaDeListas {
+    node [shape=box, style="rounded,filled", fontname="Arial"];
+    { rank=same;
+        art_0 [fillcolor="#ffcc66", label="Artista: Andrea Barrios\n(ID: 201)"];
+        art_1 [fillcolor="#ffcc66", label="Artista: Mateo Castellanos\n(ID: 202)"];
+        art_2 [fillcolor="#ffcc66", label="Artista: Camila Domínguez\n(ID: 203)"];
+        art_3 [fillcolor="#ffcc66", label="Artista: Sebastián Estrada\n(ID: 204)"];
+        art_4 [fillcolor="#ffcc66", label="Artista: Fernanda Flores\n(ID: 205)"];
+        art_5 [fillcolor="#ffcc66", label="Artista: Gabriel Guzmán\n(ID: 206)"];
+        art_6 [fillcolor="#ffcc66", label="Artista: Isabella Herrera\n(ID: 207)"];
+        art_7 [fillcolor="#ffcc66", label="Artista: Lucas Ibarra\n(ID: 208)"];
+        art_8 [fillcolor="#ffcc66", label="Artista: Natalia Juárez\n(ID: 209)"];
+        art_9 [fillcolor="#ffcc66", label="Artista: Emiliano Lemus\n(ID: 210)"];
+        art_10 [fillcolor="#ffcc66", label="Artista: Renata Molina\n(ID: 211)"];
+        art_11 [fillcolor="#ffcc66", label="Artista: Tomás Navarro\n(ID: 212)"];
+        art_12 [fillcolor="#ffcc66", label="Artista: Paula Orozco\n(ID: 213)"];
+    }
+    art_0 -> art_1 [dir=both, color="#2b5c8f"];
+    art_1 -> art_2 [dir=both, color="#2b5c8f"];
+    art_2 -> art_3 [dir=both, color="#2b5c8f"];
+    art_3 -> art_4 [dir=both, color="#2b5c8f"];
+    art_4 -> art_5 [dir=both, color="#2b5c8f"];
+    art_5 -> art_6 [dir=both, color="#2b5c8f"];
+    art_6 -> art_7 [dir=both, color="#2b5c8f"];
+    art_7 -> art_8 [dir=both, color="#2b5c8f"];
+    art_8 -> art_9 [dir=both, color="#2b5c8f"];
+    art_9 -> art_10 [dir=both, color="#2b5c8f"];
+    art_10 -> art_11 [dir=both, color="#2b5c8f"];
+    art_11 -> art_12 [dir=both, color="#2b5c8f"];
+    art_12 -> art_0 [dir=both, color="#2b5c8f"];
+}

@@ -1,0 +1,33 @@
+digraph BST_Usuarios {
+    rankdir=TB;
+    node [shape=record, style="rounded,filled", fontname="Arial"];
+    nodo100 [fillcolor="#90a4ae", label="{ID: 100 | admin_sys | Rol: Administrador | Obras: N/A (Admin)}"];
+    nodo100 -> nodo202 [label="der"];
+    nodo202 [fillcolor="#ffd54f", label="{ID: 202 | Mateo Castellanos | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo202 -> nodo201 [label="izq"];
+    nodo201 [fillcolor="#90a4ae", label="{ID: 201 | prueba | Rol: Administrador | Obras: N/A (Admin)}"];
+    nodo202 -> nodo203 [label="der"];
+    nodo203 [fillcolor="#ffd54f", label="{ID: 203 | Camila Domínguez | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo203 -> nodo204 [label="der"];
+    nodo204 [fillcolor="#ffd54f", label="{ID: 204 | Sebastián Estrada | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo204 -> nodo205 [label="der"];
+    nodo205 [fillcolor="#ffd54f", label="{ID: 205 | Fernanda Flores | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo205 -> nodo206 [label="der"];
+    nodo206 [fillcolor="#ffd54f", label="{ID: 206 | Gabriel Guzmán | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo206 -> nodo207 [label="der"];
+    nodo207 [fillcolor="#ffd54f", label="{ID: 207 | Isabella Herrera | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo207 -> nodo208 [label="der"];
+    nodo208 [fillcolor="#ffd54f", label="{ID: 208 | Lucas Ibarra | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo208 -> nodo209 [label="der"];
+    nodo209 [fillcolor="#ffd54f", label="{ID: 209 | Natalia Juárez | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo209 -> nodo210 [label="der"];
+    nodo210 [fillcolor="#ffd54f", label="{ID: 210 | Emiliano Lemus | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo210 -> nodo211 [label="der"];
+    nodo211 [fillcolor="#ffd54f", label="{ID: 211 | Renata Molina | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo211 -> nodo212 [label="der"];
+    nodo212 [fillcolor="#ffd54f", label="{ID: 212 | Tomás Navarro | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo212 -> nodo213 [label="der"];
+    nodo213 [fillcolor="#ffd54f", label="{ID: 213 | Paula Orozco | Rol: Artista | Obras: 0 (Amarillo)}"];
+    nodo213 -> nodo214 [label="der"];
+    nodo214 [fillcolor="#90a4ae", label="{ID: 214 | Daniel Paredes | Rol: Administrador | Obras: N/A (Admin)}"];
+}

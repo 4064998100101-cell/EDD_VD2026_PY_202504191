@@ -51,6 +51,17 @@ string normalizarMinusculas(const string& texto) {
     return out;
 }
 
+string escaparJson(const string& texto) {
+    string out;
+    for (char c : texto) {
+        if (c == '"' || c == '\\') out += '\\';
+        if (c == '\n') out += "\\n";
+        else if (c == '\r') out += "\\r";
+        else out += c;
+    }
+    return out;
+}
+
 string obtenerParametroQuery(const string& rutaCompleta, const string& clave) {
     size_t qPos = rutaCompleta.find('?');
     if (qPos == string::npos) return "";
@@ -185,10 +196,24 @@ string procesarPeticion(const string& metodo, const string& rutaCompleta, const 
     if (metodo == "POST" && rutaLimpia == "/api/login") {
         string correo = extraerCampoJson(body, "correo");
         string pass = extraerCampoJson(body, "contrasena");
+
         if (correo == "pixeladmin@pixelart.org" && pass == "VD2026") {
-            return respuestaHttp("200 OK", "application/json", "{\"ok\":true,\"rol\":\"Administrador\",\"id\":100,\"nombre\":\"admin_sys\"}");
+            return respuestaHttp("200 OK", "application/json",
+                "{\"ok\":true,\"rol\":\"Administrador\",\"id\":100,\"nombre\":\"admin_sys\",\"correo\":\"pixeladmin@pixelart.org\"}");
         }
-        return respuestaHttp("200 OK", "application/json", "{\"ok\":true,\"rol\":\"Artista\",\"correo\":\"" + correo + "\"}");
+
+        Usuario* u = bstUsuarios.buscarPorCorreo(correo);
+        if (u == nullptr || u->contraseña != pass) {
+            return respuestaHttp("200 OK", "application/json",
+                "{\"ok\":false,\"error\":\"Correo o contrasena incorrectos.\"}");
+        }
+
+        string rolFinal = normalizarRol(u->rol);
+        return respuestaHttp("200 OK", "application/json",
+            "{\"ok\":true,\"rol\":\"" + escaparJson(rolFinal) +
+            "\",\"id\":" + to_string(u->id) +
+            ",\"nombre\":\"" + escaparJson(u->nombre) +
+            "\",\"correo\":\"" + escaparJson(u->correo) + "\"}");
     }
 
     // 4. API: Registrar usuario/admin individual o carga masiva JSON
@@ -253,8 +278,7 @@ string procesarPeticion(const string& metodo, const string& rutaCompleta, const 
             "{\"ok\":true,\"matriz\":\"/" + nombreMatriz + ".png\",\"lista\":\"/lista_de_listas.png\",\"bst\":\"/bst_usuarios.png\"}");
     }
 
-    
-   // 7. API: Evaluar obra (Aceptado / Rechazado -> AVL Bitacora)
+    // 7. API: Evaluar obra (Aceptado / Rechazado -> AVL Bitacora)
     if (metodo == "POST" && rutaLimpia == "/api/obras/evaluar") {
         string idObra = extraerCampoJson(body, "idObra");
         string estado = extraerCampoJson(body, "estado");
@@ -278,6 +302,7 @@ string procesarPeticion(const string& metodo, const string& rutaCompleta, const 
         return respuestaHttp("200 OK", "application/json",
             "{\"ok\":true,\"avl\":\"/avl_bitacora.png\",\"lista\":\"/lista_de_listas.png\"}");
     }
+
     // 8. API: Recorridos (preorden / inorden / postorden) para BST y AVL
     if (metodo == "GET" && rutaLimpia == "/api/recorridos") {
         string estructura = normalizarMinusculas(obtenerParametroQuery(rutaCompleta, "estructura"));

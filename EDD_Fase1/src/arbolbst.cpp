@@ -109,6 +109,16 @@ class ArbolUSuariosBST {
 private:
     NodoUsuarioBST* raiz;
 
+    static string normalizarTexto(const string& s) {
+        string out;
+        for (char c : s) {
+            if (c != '\r' && c != '\n') {
+                out += static_cast<char>(tolower(static_cast<unsigned char>(c)));
+            }
+        }
+        return out;
+    }
+
     NodoUsuarioBST* insertarRec(NodoUsuarioBST* nodo, const Usuario& u, bool& insertado) {
         if (nodo == nullptr) {
             insertado = true;
@@ -132,6 +142,20 @@ private:
             return buscarRec(nodo->izq, id);
         }
         return buscarRec(nodo->der, id);
+    }
+
+    NodoUsuarioBST* buscarPorCorreoRec(NodoUsuarioBST* nodo, const string& correoNorm) const {
+        if (nodo == nullptr) {
+            return nullptr;
+        }
+        if (normalizarTexto(nodo->usuario.correo) == correoNorm) {
+            return nodo;
+        }
+        NodoUsuarioBST* izq = buscarPorCorreoRec(nodo->izq, correoNorm);
+        if (izq != nullptr) {
+            return izq;
+        }
+        return buscarPorCorreoRec(nodo->der, correoNorm);
     }
 
     NodoUsuarioBST* encontrarMinimo(NodoUsuarioBST* nodo) const {
@@ -331,6 +355,11 @@ public:
 
     Usuario* buscar(int id) const {
         NodoUsuarioBST* encontrado = buscarRec(raiz, id);
+        return encontrado != nullptr ? &encontrado->usuario : nullptr;
+    }
+
+    Usuario* buscarPorCorreo(const string& correo) const {
+        NodoUsuarioBST* encontrado = buscarPorCorreoRec(raiz, normalizarTexto(correo));
         return encontrado != nullptr ? &encontrado->usuario : nullptr;
     }
 
