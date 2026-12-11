@@ -1,4 +1,4 @@
-# Documentación — PixelCanvas Pro (Fase 1)
+# Manual Tecnico PixelCanvas Pro (Fase 1)
 
 **Universidad de San Carlos de Guatemala**  
 **Facultad de Ingeniería — Escuela de Ciencias y Sistemas**  
@@ -9,7 +9,6 @@
 
 ---
 
-# Parte I: Manual Técnico
 
 ## 1. Introducción y Objetivo del Sistema
 
@@ -126,56 +125,3 @@ Mantiene el historial y bitácora balanceada de todas las obras evaluadas por el
 | `GET` | `/api/reportes` | Regenera los reportes `.dot` y `.png` en Graphviz | Todas las estructuras |
 
 ---
-
-# Parte II: Manual de Usuario
-
-## 1. Inicio del Sistema
-
-1. Asegúrese de tener **Graphviz** instalado en el sistema.
-2. Inicie el ejecutable del servidor (`pixelcanvas.exe`).
-3. Abra el navegador en `http://localhost:8080`.
-
-## 2. Inicio de Sesión y Registro
-
-Mientras no exista una sesión activa, solo estará accesible la pestaña **Inicio / Registro**.
-
-* **Registro de Artista:** Complete `ID de Artista`, `Nombre Completo`, `Correo Electrónico` y `Contraseña`, luego presione **Crear Cuenta**.
-* **Inicio de Sesión:** Ingrese sus credenciales y haga clic en **Iniciar Sesión**, o use **Ingresar como Administrador Global** (`pixeladmin@pixelart.org` / `VD2026`).
-
-> **Captura de pantalla:**  
-> `![Inicio de Sesión y Registro](screenshots/01_login_registro.png)`
-
-## 3. Galería de Artista
-
-Tras iniciar sesión como **Artista**, utilice la pestaña **Galería de Artista**:
-
-1. Ingrese `ID del Artista`, `Nombre del Artista`, `ID de la Obra` y `Título de la Obra`.
-2. Cargue un archivo `.json` o escriba el JSON de capas y píxeles (`fila`, `columna`, `color`).
-3. Presione **Subir Obra y Generar Matriz** para guardar la obra y visualizar su matriz dispersa.
-
-> **Captura de pantalla:**  
-> `![Galería de Artista](screenshots/02_galeria_artista.png)`
-
-## 4. Supervisión del Administrador
-
-Al iniciar sesión como **Administrador**, acceda a **Supervisión Admin**:
-
-* **Evaluación de Obras:** Escriba el `ID de Obra a Evaluar` y elija **Aceptar** o **Rechazar** para actualizar su estado y enviarla al Árbol AVL.
-* **Gestión de Usuarios:** Registre o elimine usuarios por ID, o cargue un arreglo JSON de usuarios mediante **Carga Masiva**.
-
-> **Captura de pantalla:**  
-> `![Supervisión del Administrador](screenshots/03_supervision_admin.png)`
-
-## 5. Reportes Gráficos y Recorridos
-
-En **Reportes y Recorridos** puede consultar las estructuras y sus recorridos:
-
-* **Reportes Graphviz:** Genere y visualice el **Árbol de Artistas (BST)**, **Inventario de Arte (Lista de Listas)**, **Bitácora de Arte (AVL)** o la **Matriz Dispersa** por ID de obra.
-* **Recorridos en Tabla:** Seleccione el árbol (**AVL** o **BST**) y el recorrido (**Pre Orden**, **In Orden** o **Post Orden**) para ver los resultados en la tabla (`Id`, `Nombre`, `Correo`).
-
-> **Capturas de pantalla:**  
-> `![Reporte BST](screenshots/04_reporte_bst.png)`  
-> `![Reporte Lista de Listas](screenshots/05_reporte_lista_listas.png)`  
-> `![Reporte AVL](screenshots/06_reporte_avl.png)`  
-> `![Reporte Matriz Dispersa](screenshots/07_reporte_matriz.png)`  
-> `![Tabla de Recorridos](screenshots/08_recorridos_tabla.png)`
