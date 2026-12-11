@@ -61,7 +61,7 @@ Mientras no exista una sesión activa, únicamente se mostrarán y habilitarán 
   * **Contraseña:** `VD2026`
 
 > **Captura de pantalla:**  
-> `![Pantalla de Inicio de Sesión y Registro](screenshots/registro.png)`
+> ![Pantalla de Inicio de Sesión y Registro](screenshots/registro.png)
 
 ---
 
@@ -90,7 +90,7 @@ Al iniciar sesión como **Artista**, se habilitan las vistas **Galería de Artis
 4. Use **Limpiar** si desea vaciar los campos de la obra actual.
 
 > **Captura de pantalla:**  
-> `![Galería de Artista y Matriz Dispersa del Artista](screenshots/matrizdelartista.png)`
+> ![Galería de Artista y Matriz Dispersa del Artista](screenshots/matrizdelartista.png)
 
 ---
 
@@ -109,7 +109,7 @@ Al iniciar sesión con el rol de **Administrador**, se habilita la pestaña **Su
 * **Carga Masiva JSON:** Cargue un archivo `.json` o edite el arreglo de usuarios en el área de texto y presione **Carga Masiva** para insertar los registros en el BST.
 
 > **Captura de pantalla:**  
-> `![Panel de Supervisión del Administrador y Gestión de Usuarios](screenshots/adminusuarios.png)`
+> ![Panel de Supervisión del Administrador y Gestión de Usuarios](screenshots/adminusuarios.png)
 
 ---
 
@@ -124,10 +124,10 @@ En la pestaña **Reportes y Recorridos** puede inspeccionar las estructuras y su
 * **Generar / Ver Matriz:** Ingrese el **ID Obra para Matriz Dispersa** y haga clic en **Generar / Ver Matriz** para ver el lienzo ortogonal de esa obra.
 
 > **Capturas de pantalla de reportes:**  
-> `![Reporte Árbol BST](screenshots/bst.png)`  
-> `![Reporte Lista de Listas](screenshots/listadelistas.png)`  
-> `![Reporte Árbol AVL](screenshots/avl.png)`  
-> `![Reporte Matriz Dispersa](screenshots/matrizdispersa.png)`
+> ![Reporte Árbol BST](screenshots/bst.png)  
+> ![Reporte Lista de Listas](screenshots/listadelistas.png)
+> ![Reporte Árbol AVL](screenshots/avl.png)  
+> ![Reporte Matriz Dispersa](screenshots/matrizdispersa.png)
 
 ### 5.2 Recorridos de Estructuras en Tabla
 1. Seleccione el árbol (**AVL** o **BST**).
