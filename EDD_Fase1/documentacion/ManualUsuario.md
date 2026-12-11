@@ -8,9 +8,10 @@
 
 ---
 
-## 1. Requisitos e Inicio del Sistema
+## 1. Requisitos, Ejecución y Ubicación de Imágenes en el Repositorio
 
-1. Verifique tener **Graphviz** (`dot`) instalado en su equipo.
+### 1.1 Ejecución del Sistema
+1. Verifique tener **Graphviz** (`dot`) instalado en su equipo y agregado al `PATH` del sistema.
 2. Ejecute el servidor en C++ desde la terminal en la carpeta del proyecto:
    ```bat
    pixelcanvas.exe
@@ -20,6 +21,25 @@
    http://localhost:8080
    ```
 
+### 1.2 Dónde Agregar las Imágenes en el Repositorio
+Coloque todas las capturas dentro de la carpeta `screenshots/` ubicada en `EDD_Fase1/documentación/`, utilizando exactamente estos nombres de archivo:
+
+```text
+EDD_VD2026_PY_202504191/
+└── EDD_Fase1/
+    └── documentación/
+        ├── Manual_Tecnico.md
+        ├── Manual_de_Usuario.md
+        └── screenshots/
+            ├── registro.png
+            ├── matrizdelartista.png
+            ├── adminusuarios.png
+            ├── bst.png
+            ├── listadelistas.png
+            ├── avl.png
+            └── matrizdispersa.png
+```
+
 ---
 
 ## 2. Pantalla de Inicio de Sesión y Registro
@@ -28,9 +48,9 @@ Mientras no exista una sesión activa, únicamente se mostrarán y habilitarán 
 
 ### 2.1 Registro de Nuevo Artista
 1. En el panel **¿Nuevo Artista? Regístrese**, complete los campos:
-   * **ID de Artista:** Identificador numérico único (ejemplo: `50`).
-   * **Nombre Completo:** Nombre o alias del artista (ejemplo: `carlos_p`).
-   * **Correo Electrónico:** Correo del artista (ejemplo: `carlos_p@pixel.org`).
+   * **ID de Artista:** Identificador numérico único (ejemplo: `45`).
+   * **Nombre Completo:** Nombre o alias del artista (ejemplo: `carlos`).
+   * **Correo Electrónico:** Correo del artista (ejemplo: `carlos@gmail.com`).
    * **Contraseña:** Clave de acceso.
 2. Haga clic en **Crear Cuenta** para registrar al usuario en el sistema.
 
@@ -41,7 +61,7 @@ Mientras no exista una sesión activa, únicamente se mostrarán y habilitarán 
   * **Contraseña:** `VD2026`
 
 > **Captura de pantalla:**  
-> `![Pantalla de Inicio de Sesión y Registro](screenshots/01_login_registro.png)`
+> `![Pantalla de Inicio de Sesión y Registro](screenshots/registro.png)`
 
 ---
 
@@ -52,8 +72,8 @@ Al iniciar sesión como **Artista**, se habilitan las vistas **Galería de Artis
 ### 3.1 Subir una Obra y Generar su Matriz Dispersa
 1. Ingrese los datos de identificación:
    * **ID del Artista** y **Nombre del Artista**.
-   * **ID de la Obra** (ejemplo: `ART-010`) y **Título de la Obra** (ejemplo: `Guernica`).
-2. Seleccione un archivo `.json` con el botón de carga de archivo o pegue directamente el JSON de capas y píxeles (`fila`, `columna`, `color`):
+   * **ID de la Obra** (ejemplo: `56`) y **Título de la Obra** (ejemplo: `corazonplagio`).
+2. Seleccione un archivo `.json` con el botón **Seleccionar archivo** o pegue directamente el JSON de capas y píxeles (`fila`, `columna`, `color`):
    ```json
    [
      {
@@ -70,7 +90,7 @@ Al iniciar sesión como **Artista**, se habilitan las vistas **Galería de Artis
 4. Use **Limpiar** si desea vaciar los campos de la obra actual.
 
 > **Captura de pantalla:**  
-> `![Galería de Artista y Matriz Dispersa](screenshots/02_galeria_artista.png)`
+> `![Galería de Artista y Matriz Dispersa del Artista](screenshots/matrizdelartista.png)`
 
 ---
 
@@ -89,7 +109,7 @@ Al iniciar sesión con el rol de **Administrador**, se habilita la pestaña **Su
 * **Carga Masiva JSON:** Cargue un archivo `.json` o edite el arreglo de usuarios en el área de texto y presione **Carga Masiva** para insertar los registros en el BST.
 
 > **Captura de pantalla:**  
-> `![Panel de Supervisión del Administrador](screenshots/03_supervision_admin.png)`
+> `![Panel de Supervisión del Administrador y Gestión de Usuarios](screenshots/adminusuarios.png)`
 
 ---
 
@@ -104,15 +124,13 @@ En la pestaña **Reportes y Recorridos** puede inspeccionar las estructuras y su
 * **Generar / Ver Matriz:** Ingrese el **ID Obra para Matriz Dispersa** y haga clic en **Generar / Ver Matriz** para ver el lienzo ortogonal de esa obra.
 
 > **Capturas de pantalla de reportes:**  
-> `![Reporte BST](screenshots/04_reporte_bst.png)`  
-> `![Reporte Lista de Listas](screenshots/05_reporte_lista_listas.png)`  
-> `![Reporte AVL](screenshots/06_reporte_avl.png)`  
-> `![Reporte Matriz Dispersa](screenshots/07_reporte_matriz.png)`
+> `![Reporte Árbol BST](screenshots/bst.png)`  
+> `![Reporte Lista de Listas](screenshots/listadelistas.png)`  
+> `![Reporte Árbol AVL](screenshots/avl.png)`  
+> `![Reporte Matriz Dispersa](screenshots/matrizdispersa.png)`
 
 ### 5.2 Recorridos de Estructuras en Tabla
 1. Seleccione el árbol (**AVL** o **BST**).
 2. Elija el tipo de recorrido (**Pre Orden**, **In Orden** o **Post Orden**).
 3. Revise los resultados cargados en la tabla con las columnas **Id**, **Nombre** y **Correo**.
-
-> **Captura de pantalla:**  
-> `![Tabla de Recorridos AVL y BST](screenshots/08_recorridos_tabla.png)`
+   pixelcanvas.exe
